@@ -1,0 +1,435 @@
+<div class="ph" style="--card:{{th.card}};--soft:{{th.soft}};--text:{{th.text}};--muted:{{th.muted}};--primary:{{th.primary}};--accent:{{th.accent}}">
+<header class="ph-head">
+  <div style="min-width:0">
+    <sc-if value="{{pSub}}" hint-placeholder-val="{{false}}"><button onClick="{{pBack}}" style="border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:0 0 2px;display:flex;align-items:center;gap:2px;height:28px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Plus</button></sc-if>
+    <sc-if value="{{pNoSub}}" hint-placeholder-val="{{true}}"><div style="font-size:13px;color:var(--muted);font-weight:500;text-transform:capitalize">{{dateLabel}}</div></sc-if>
+    <h1 style="font-family:Outfit,sans-serif;font-size:26px;margin:2px 0 0;font-weight:600;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{pTitle}}</h1>
+  </div>
+  <div style="text-align:right;flex-shrink:0">
+    <div style="font-family:Outfit,sans-serif;font-size:26px;font-weight:600;line-height:1">{{clock}}</div>
+    <sc-if value="{{hasWeather}}" hint-placeholder-val="{{false}}"><div class="mut" style="margin-top:4px">{{wTemp}} · {{wLabel}}</div></sc-if>
+  </div>
+</header>
+
+<main class="ph-main">
+
+<sc-if value="{{pIsHome}}" hint-placeholder-val="{{true}}">
+  <button onClick="{{openTonight}}" style="border:0;text-align:left;background:{{tonight.bg}};color:#17262C;border-radius:22px;padding:14px;display:flex;align-items:center;gap:14px">
+    <sc-if value="{{tonight.img}}" hint-placeholder-val="{{false}}"><img src="{{tonight.img}}" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fff;flex-shrink:0"></sc-if><sc-if value="{{tonight.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="76" height="76" aria-hidden="true" style="flex-shrink:0"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{tonight.c}}"/><circle cx="47" cy="54" r="8" fill="{{tonight.c2}}"/><circle cx="71" cy="67" r="6" fill="{{tonight.c2}}"/><circle cx="66" cy="49" r="4" fill="{{tonight.c3}}"/></svg></sc-if>
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;color:#4A3B2A">CE SOIR</span><span style="display:block;font-family:Outfit,sans-serif;font-size:21px;font-weight:600;line-height:1.2">{{tonight.t}}</span><span style="display:block;font-size:13px;color:#4A3B2A;margin-top:2px">{{tonight.time}} · {{servings}} pers.</span></span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <section class="pc">
+    <div class="row" style="justify-content:space-between"><h2>Aujourd'hui</h2><span class="mut">{{todayCount}} événements</span></div>
+    <sc-for list="{{events}}" as="e" hint-placeholder-count="3">
+      <div class="row">
+        <div style="width:48px;font-weight:700;font-size:14px">{{e.time}}</div>
+        <div style="width:30px;height:30px;border-radius:50%;background:{{e.tint}};color:#17262C;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{e.initial}}</div>
+        <div style="min-width:0"><div style="font-weight:600;font-size:15px">{{e.title}}</div><div class="mut" style="font-size:12px">{{e.sub}}</div></div>
+      </div>
+    </sc-for>
+    <sc-if value="{{noToday}}" hint-placeholder-val="{{false}}"><div class="mut">Rien de prévu aujourd'hui.</div></sc-if>
+  </section>
+  <sc-if value="{{defisOn}}" hint-placeholder-val="{{true}}">
+  <section class="pc" style="background:var(--primary);color:#fff">
+    <div class="row" style="justify-content:space-between"><h2>{{pDefisTitle}}</h2><button onClick="{{openShop}}" style="height:40px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,0.12);color:#fff;font-weight:600;font-size:13px">Boutique ★</button></div>
+    <div class="chips"><sc-for list="{{board}}" as="m" hint-placeholder-count="4"><span style="background:rgba(255,255,255,0.1);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:600">{{m.name}} · {{m.pts}} ★<sc-if value="{{m.hasStreak}}" hint-placeholder-val="{{false}}"> · {{m.streak}}</sc-if></span></sc-for></div>
+    <sc-for list="{{pTasks}}" as="t" hint-placeholder-count="4">
+      <button onClick="{{t.toggle}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;border-radius:16px;background:rgba(255,255,255,0.07);color:#fff;padding:8px 12px;text-align:left">
+        <span style="{{t.box}}"><sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17262B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if></span>
+        <span style="flex:1;min-width:0"><span style="{{t.textStyle}}">{{t.label}}</span><span style="display:block;font-size:12px;color:#B9C6C9">{{t.whoLabel}}</span></span>
+        <span style="font-weight:700;color:{{th.accent}};font-size:14px">+{{t.pts}} ★</span>
+      </button>
+    </sc-for>
+  </section>
+  </sc-if>
+  <button onClick="{{goCourses}}" class="pc" style="border:0;text-align:left;flex-direction:row;align-items:center;color:var(--text);gap:14px">
+    <span style="width:44px;height:44px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></span>
+    <span style="flex:1"><span style="display:block;font-weight:600;font-size:16px">Courses</span><span class="mut" style="display:block">{{remaining}} à acheter</span></span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+</sc-if>
+
+<sc-if value="{{pIsCourses}}" hint-placeholder-val="{{false}}">
+  <div class="row">
+    <label for="p-add" class="sr">Ajouter un article</label>
+    <input id="p-add" class="inp" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="Ajouter un article…">
+    <button onClick="{{voiceAdd}}" aria-label="Dicter des articles" aria-pressed="{{listening2}}" style="{{micAddStyle}};width:48px;height:48px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button onClick="{{addDraft}}" class="btn btn-p">Ajouter</button>
+  </div>
+  <div class="chips"><sc-for list="{{usual}}" as="u" hint-placeholder-count="4"><button onClick="{{u.add}}" class="btn" style="height:40px;padding:0 14px;font-size:14px;background:var(--card);color:var(--text)">+ {{u.label}}</button></sc-for></div>
+  <div class="row" style="justify-content:space-between;min-height:40px">
+    <span class="mut">{{remaining}} à acheter · {{inCart}} au panier</span>
+    <sc-if value="{{hasCart}}" hint-placeholder-val="{{false}}"><button onClick="{{clearCart}}" class="btn" style="height:40px;padding:0 14px;background:var(--card);color:var(--text);font-size:14px">Vider le panier</button></sc-if>
+  </div>
+  <sc-for list="{{pCats}}" as="c" hint-placeholder-count="3">
+    <section class="pc" style="gap:2px">
+      <div class="row" style="margin-bottom:4px">
+        <span style="width:30px;height:30px;border-radius:10px;background:{{c.tint}};display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:50%;background:{{c.color}}"></span></span>
+        <h2 style="flex:1">{{c.name}}</h2><span class="mut">{{c.left}}</span>
+      </div>
+      <sc-for list="{{c.items}}" as="it" hint-placeholder-count="4">
+        <button onClick="{{it.toggle}}" style="display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:transparent;padding:4px 2px;text-align:left;color:var(--text)">
+          <span style="{{it.box}}"><sc-if value="{{it.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if></span>
+          <span style="flex:1;min-width:0"><span style="{{it.textStyle}}">{{it.label}}</span><sc-if value="{{it.tag}}" hint-placeholder-val="{{false}}"><span style="display:block;font-size:11px;color:var(--muted)">pour : {{it.tag}}</span></sc-if></span>
+          <span class="mut">{{it.qty}}</span>
+        </button>
+      </sc-for>
+    </section>
+  </sc-for>
+  <sc-if value="{{noCats}}" hint-placeholder-val="{{false}}"><div class="pc mut" style="text-align:center">La liste est vide. Bravo !</div></sc-if>
+</sc-if>
+
+<sc-if value="{{pIsRepas}}" hint-placeholder-val="{{false}}">
+  <div class="row">
+    <button onClick="{{openLibrary}}" class="btn" style="flex:1;padding:0 8px;background:var(--card);color:var(--text)">Recettes</button><button onClick="{{openGen}}" class="btn btn-a" style="flex:1;padding:0 8px">Menus auto</button>
+    <button onClick="{{weekCourses}}" class="btn btn-p" style="flex:1;padding:0 8px">Courses</button>
+  </div>
+  <div class="mut">{{weekLabel}}</div>
+  <sc-for list="{{pDays}}" as="d" hint-placeholder-count="7">
+    <section class="pc" style="{{d.pStyle}}">
+      <div class="row" style="justify-content:space-between"><h2>{{d.long}}</h2><sc-if value="{{d.today}}" hint-placeholder-val="{{false}}"><span style="background:var(--accent);color:#17262C;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:700">Aujourd'hui</span></sc-if></div>
+      <button onClick="{{d.openMidi}}" aria-label="Recette : {{d.midi.t}}" style="border:0;background:{{d.midi.bg}};color:#17262C;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:12px;text-align:left;min-height:60px">
+        <sc-if value="{{d.midi.img}}" hint-placeholder-val="{{false}}"><img src="{{d.midi.img}}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"></sc-if><sc-if value="{{d.midi.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true" style="flex-shrink:0"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.midi.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.midi.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.midi.c3}}"/></svg></sc-if>
+        <span style="flex:1;min-width:0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:1.3px;color:#4A3B2A">MIDI</span><span style="display:block;font-weight:600;font-size:15px">{{d.midi.t}}</span></span>
+        <span style="font-size:12px;color:#4A3B2A">{{d.midi.time}}</span>
+      </button>
+      <button onClick="{{d.openSoir}}" aria-label="Recette : {{d.soir.t}}" style="border:0;background:{{d.soir.bg}};color:#17262C;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:12px;text-align:left;min-height:60px">
+        <sc-if value="{{d.soir.img}}" hint-placeholder-val="{{false}}"><img src="{{d.soir.img}}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"></sc-if><sc-if value="{{d.soir.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true" style="flex-shrink:0"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.soir.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.soir.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.soir.c3}}"/></svg></sc-if>
+        <span style="flex:1;min-width:0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:1.3px;color:#4A3B2A">SOIR</span><span style="display:block;font-weight:600;font-size:15px">{{d.soir.t}}</span></span>
+        <span style="font-size:12px;color:#4A3B2A">{{d.soir.time}}</span>
+      </button>
+    </section>
+  </sc-for>
+</sc-if>
+
+<sc-if value="{{pIsAgenda}}" hint-placeholder-val="{{false}}">
+  <div class="row" style="justify-content:space-between"><span class="mut">{{weekLabel}}</span><button onClick="{{openAddEvt}}" class="btn btn-p" style="height:44px">+ Événement</button></div>
+  <sc-for list="{{pAgenda}}" as="d" hint-placeholder-count="7">
+    <section class="pc" style="{{d.pStyle}}">
+      <div class="row" style="justify-content:space-between"><h2>{{d.long}}</h2><sc-if value="{{d.today}}" hint-placeholder-val="{{false}}"><span style="background:var(--accent);color:#17262C;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:700">Aujourd'hui</span></sc-if></div>
+      <sc-for list="{{d.events}}" as="e" hint-placeholder-count="2">
+        <button onClick="{{e.pick}}" style="border:0;text-align:left;background:{{e.tint}};color:#17262C;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:12px;min-height:52px">
+          <span style="font-weight:700;font-size:14px;width:46px;flex-shrink:0">{{e.time}}</span>
+          <span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:15px">{{e.title}}</span><span style="display:block;font-size:12px;color:#454C4F">{{e.sub}}</span></span>
+          <span style="width:28px;height:28px;border-radius:50%;background:#FFFFFF;border:2px solid {{e.color}};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{e.initial}}</span>
+        </button>
+      </sc-for>
+      <sc-if value="{{d.empty}}" hint-placeholder-val="{{false}}"><div class="mut">Rien de prévu</div></sc-if>
+    </section>
+  </sc-for>
+</sc-if>
+
+<sc-if value="{{pIsPlus}}" hint-placeholder-val="{{false}}">
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <button onClick="{{goFrigo}}" class="pc tile"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 10h12M9.5 5.5v2M9.5 13v3"/></svg></span><h2>Frigo</h2><span class="mut">{{urgentCount}} à consommer vite</span></button>
+    <button onClick="{{goFamille}}" class="pc tile"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg></span><h2>Famille</h2><span class="mut">{{noteCount}}</span></button>
+    <button onClick="{{goMaison}}" class="pc tile"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><h2>Maison</h2><span class="mut">{{binHint}}</span></button>
+    <button onClick="{{goSettings}}" class="pc tile"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M20 6h0M4 12h4M14 12h6M4 18h12"/><circle cx="17" cy="6" r="2.2"/><circle cx="11" cy="12" r="2.2"/><circle cx="19" cy="18" r="2.2"/></svg></span><h2>Réglages</h2><span class="mut">Famille, thème, saisons</span></button>
+  </div>
+</sc-if>
+
+<sc-if value="{{pIsFrigo}}" hint-placeholder-val="{{false}}">
+  <div class="row">
+    <label for="p-food" class="sr">Ajouter un produit</label>
+    <input id="p-food" class="inp" value="{{fridgeDraft}}" onChange="{{onFridgeDraft}}" onKeyDown="{{onFridgeKey}}" placeholder="Ajouter un produit…">
+    <button onClick="{{addFood}}" class="btn btn-p">Ajouter</button>
+  </div>
+  <div class="chips"><sc-for list="{{zoneChips}}" as="z" hint-placeholder-count="3"><button onClick="{{z.pick}}" style="{{z.style}}">{{z.name}}</button></sc-for></div>
+  <sc-if value="{{hasIdeas}}" hint-placeholder-val="{{false}}">
+  <section class="pc" style="background:var(--primary);color:#fff">
+    <h2>Idées anti-gaspi</h2>
+    <sc-for list="{{ideas}}" as="m" hint-placeholder-count="2">
+      <div class="row">
+        <span style="width:48px;height:48px;border-radius:14px;background:{{m.bg}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 120 120" width="40" height="40" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{m.c}}"/><circle cx="66" cy="49" r="5" fill="{{m.c3}}"/></svg></span>
+        <span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:15px">{{m.t}}</span><span style="display:block;font-size:12px;color:{{th.accent}};font-weight:600">{{m.hitsLabel}}</span></span>
+        <button onClick="{{m.tonightBtn}}" class="btn btn-a" style="height:44px;padding:0 12px;font-size:13px">Ce soir</button>
+      </div>
+    </sc-for>
+  </section>
+  </sc-if>
+  <sc-for list="{{zones}}" as="z" hint-placeholder-count="3">
+    <section class="pc" style="gap:0">
+      <div class="row" style="margin-bottom:4px"><h2 style="flex:1">{{z.name}}</h2><span class="mut">{{z.count}}</span></div>
+      <sc-for list="{{z.items}}" as="f" hint-placeholder-count="3">
+        <div class="row" style="padding:8px 0;border-bottom:1px solid var(--soft)">
+          <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">{{f.name}}</div><span style="{{f.badgeStyle}}">{{f.badge}}</span></div>
+          <button onClick="{{f.use}}" aria-label="{{f.useLabel}}" style="width:44px;height:44px;border:0;border-radius:14px;background:var(--soft);color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+        </div>
+      </sc-for>
+      <sc-if value="{{z.empty}}" hint-placeholder-val="{{false}}"><div class="mut" style="padding:8px 0">Vide pour l'instant</div></sc-if>
+    </section>
+  </sc-for>
+</sc-if>
+
+<sc-if value="{{pIsFamille}}" hint-placeholder-val="{{false}}">
+  <section class="pc">
+    <div class="row">
+      <label for="p-note" class="sr">Nouveau mot</label>
+      <input id="p-note" class="inp" value="{{noteDraft}}" onChange="{{onNoteDraft}}" onKeyDown="{{onNoteKey}}" placeholder="Un mot doux, un rappel…">
+      <button onClick="{{addNote}}" class="btn btn-a">Épingler</button>
+    </div>
+    <div class="chips"><sc-for list="{{noteWho}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.name}}</button></sc-for></div>
+  </section>
+  <sc-for list="{{pNotes}}" as="n" hint-placeholder-count="3">
+    <div class="popA" style="{{n.pStyle}}">
+      <p style="margin:0;font-family:Outfit,sans-serif;font-size:18px;line-height:1.3;font-weight:500">{{n.text}}</p>
+      <div class="row" style="justify-content:space-between"><span style="font-size:13px;font-weight:600">{{n.who}}</span><button onClick="{{n.like}}" aria-label="{{n.likeLabel}}" style="height:40px;padding:0 12px;border:0;border-radius:20px;background:rgba(255,255,255,0.75);color:#B3261E;font-weight:700;display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.4 4.4 0 0 1 8-2.6A4.4 4.4 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>{{n.likes}}</button></div>
+    </div>
+  </sc-for>
+  <section class="pc">
+    <h2>Qui est où ?</h2>
+    <sc-for list="{{whoStatus}}" as="w" hint-placeholder-count="4">
+      <div class="row" style="min-height:44px">
+        <span style="width:32px;height:32px;border-radius:50%;background:{{w.tint}};color:#17262C;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{w.initial}}</span>
+        <span style="flex:1;font-weight:600;font-size:15px">{{w.name}}</span>
+        <button onClick="{{w.cycle}}" aria-label="Changer le statut de {{w.name}} : {{w.label}}" style="height:40px;padding:0 12px;border:0;border-radius:20px;background:var(--soft);color:var(--text);font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:{{w.dot}}"></span>{{w.label}}</button>
+      </div>
+    </sc-for>
+  </section>
+</sc-if>
+
+<sc-if value="{{pIsMaison}}" hint-placeholder-val="{{false}}">
+  <section class="pc">
+    <h2>Poubelles</h2>
+    <sc-for list="{{bins}}" as="b" hint-placeholder-count="3">
+      <div class="row" style="min-height:48px">
+        <span style="width:32px;height:32px;border-radius:10px;background:{{b.color}};flex-shrink:0"></span>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">{{b.name}}</div><div style="{{b.whenStyle}}">{{b.when}}</div></div>
+        <sc-if value="{{b.out}}" hint-placeholder-val="{{false}}"><button onClick="{{b.toggle}}" style="{{b.btnStyle}}">{{b.btnLabel}}</button></sc-if>
+      </div>
+    </sc-for>
+  </section>
+  <section class="pc">
+    <div class="row" style="justify-content:space-between"><h2>Notre husky</h2><span class="mut">{{walkCount}}/3 promenades</span></div>
+    <div class="lbl">PROMENADES</div>
+    <div class="row" style="gap:8px"><sc-for list="{{walks}}" as="w" hint-placeholder-count="3"><button onClick="{{w.toggle}}" aria-pressed="{{w.pressed}}" style="{{w.style}}">{{w.label}}</button></sc-for></div>
+    <div class="lbl">GAMELLE</div>
+    <div class="row" style="gap:8px"><sc-for list="{{bowls}}" as="w" hint-placeholder-count="2"><button onClick="{{w.toggle}}" aria-pressed="{{w.pressed}}" style="{{w.style}}">{{w.label}}</button></sc-for></div>
+    <div class="row"><span style="flex:1;font-weight:600;font-size:15px">Croquettes : ~{{kibble}} jours</span><button onClick="{{addKibble}}" class="btn btn-s" style="height:44px;font-size:13px;padding:0 12px">Aux courses</button></div>
+  </section>
+  <section class="pc">
+    <h2>Entretien</h2>
+    <sc-for list="{{maint}}" as="e" hint-placeholder-count="4">
+      <div class="row" style="padding:4px 0">
+        <div style="flex:1;min-width:0">
+          <div class="row" style="justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:14px">{{e.label}}</span><span style="{{e.infoStyle}}">{{e.info}}</span></div>
+          <div style="height:6px;border-radius:6px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="{{e.bar}}"></div></div>
+        </div>
+        <button onClick="{{e.doit}}" aria-label="{{e.doLabel}}" class="btn btn-s" style="height:40px;padding:0 12px;font-size:13px">Fait</button>
+      </div>
+    </sc-for>
+  </section>
+</sc-if>
+
+<sc-if value="{{pIsSettings}}" hint-placeholder-val="{{false}}">
+  <section class="pc">
+    <h2>Ce téléphone est à…</h2>
+    <div class="mut">Vos mots, événements et défis vous seront attribués automatiquement.</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{meChips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.name}}</button></sc-for></div>
+  </section>
+  <section class="pc">
+    <div class="row" style="justify-content:space-between"><h2>Membres</h2><span class="mut">{{memberCount}}</span></div>
+    <sc-for list="{{setMembers}}" as="m" hint-placeholder-count="4">
+      <div class="row" style="min-height:48px">
+        <span style="width:38px;height:38px;border-radius:50%;background:{{m.tint}};color:#17262C;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{m.initial}}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">{{m.name}}</div><div class="mut" style="font-size:12px">{{m.role}}</div></div>
+        <button onClick="{{m.remove}}" aria-label="Retirer {{m.name}}" style="width:44px;height:44px;border:0;border-radius:14px;background:var(--soft);color:var(--text);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </sc-for>
+    <div class="row">
+      <label for="p-member" class="sr">Prénom</label>
+      <input id="p-member" class="inp" value="{{newName}}" onChange="{{onNewName}}" placeholder="Prénom…">
+      <button onClick="{{addMember}}" class="btn btn-a">Ajouter</button>
+    </div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><sc-for list="{{swatches}}" as="sw" hint-placeholder-count="6"><button onClick="{{sw.pick}}" aria-label="Couleur {{sw.label}}" style="{{sw.style}}"></button></sc-for></div>
+    <div class="row" style="gap:8px"><button onClick="{{pickParent}}" style="{{roleParent}}">Parent</button><button onClick="{{pickEnfant}}" style="{{roleEnfant}}">Enfant</button></div>
+  </section>
+  <section class="pc">
+    <h2>Apparence</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{palettes}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" style="{{p.style}}"><span style="display:flex;height:28px;border-radius:8px;overflow:hidden"><span style="flex:2;background:{{p.primary}}"></span><span style="flex:1;background:{{p.accent}}"></span></span><span style="font-size:13px;font-weight:600">{{p.name}}</span></button></sc-for></div>
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">Mode sombre</span><button onClick="{{toggleDark}}" aria-label="Mode sombre" aria-pressed="{{darkPressed}}" style="{{darkTrack}}"><span class="knob"></span></button></div>
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">Sons de réussite</span><button onClick="{{toggleSounds}}" aria-label="Sons de réussite" aria-pressed="{{soundsPressed}}" style="{{soundsTrack}}"><span class="knob"></span></button></div>
+    <div class="row" style="justify-content:space-between"><div><div style="font-weight:600;font-size:15px">Thème de saison</div><div class="mut" style="font-size:12px">{{seasonName}}</div></div><button onClick="{{toggleSeason}}" aria-label="Thème de saison" aria-pressed="{{seasonPressed}}" style="{{seasonTrack}}"><span class="knob"></span></button></div>
+    <div class="row" style="justify-content:space-between"><div><div style="font-weight:600;font-size:15px">Effets visuels</div><div class="mut" style="font-size:12px">Neige, guirlandes, feuilles, cœurs…</div></div><button onClick="{{toggleFx}}" aria-label="Effets visuels" aria-pressed="{{fxPressed}}" style="{{fxTrack}}"><span class="knob"></span></button></div>
+    <div class="lbl">APERÇU DES SAISONS</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px"><sc-for list="{{seasonChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+  </section>
+  <section class="pc">
+    <div class="row" style="justify-content:space-between"><h2>Défis & points</h2><button onClick="{{toggleDefis}}" aria-label="Activer les défis" aria-pressed="{{defisPressed}}" style="{{defisTrack}}"><span class="knob"></span></button></div>
+    <div class="row" style="gap:6px"><sc-for list="{{goals}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+  </section>
+  <section class="pc">
+    <h2>Synchronisation Dropbox</h2>
+    <div class="mut">{{syncStatus}}</div>
+    <sc-if value="{{syncNotConnected}}" hint-placeholder-val="{{true}}">
+      <label for="p-dbkey" class="sr">Clé de l'application Dropbox</label>
+      <input id="p-dbkey" class="inp" style="flex:none" value="{{dbKey}}" onChange="{{onDbKey}}" placeholder="Clé de l'application (App key)">
+      <div class="row" style="flex-wrap:wrap;gap:8px"><button onClick="{{connectDropbox}}" class="btn btn-p">Connecter Dropbox</button><button onClick="{{connectManual}}" class="btn btn-s">Avec un code</button></div>
+      <sc-if value="{{syncManual}}" hint-placeholder-val="{{false}}"><div class="row"><label for="p-dbcode" class="sr">Code Dropbox</label><input id="p-dbcode" class="inp" value="{{dbCode}}" onChange="{{onDbCode}}" placeholder="Coller le code"><button onClick="{{submitCode}}" class="btn btn-p">Valider</button></div></sc-if>
+    </sc-if>
+    <sc-if value="{{syncConnected}}" hint-placeholder-val="{{false}}"><div class="row" style="gap:8px;flex-wrap:wrap"><button onClick="{{syncNow}}" class="btn btn-p">Synchroniser</button><button onClick="{{disconnectDropbox}}" class="btn btn-s">Déconnecter</button></div></sc-if>
+  </section>
+  <section class="pc">
+    <h2>Notifications</h2>
+    <div class="mut">Rendez-vous, poubelles et nouveaux mots, même quand l'app est fermée.</div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button onClick="{{togglePush}}" class="btn btn-p">{{pushBtn}}</button><span class="mut">{{pushStatus}}</span></div>
+  </section>
+  <section class="pc">
+    <h2>Agendas Google</h2>
+    <div class="mut">Collez l'« adresse secrète au format iCal » de l'agenda (Google Agenda sur ordinateur → paramètres de l'agenda).</div>
+    <sc-for list="{{calRows}}" as="c" hint-placeholder-count="1"><div class="row"><span style="flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.label}}</span><button onClick="{{c.remove}}" aria-label="Retirer cet agenda" class="btn btn-s" style="width:44px;padding:0">×</button></div></sc-for>
+    <label for="p-cal" class="sr">Adresse iCal</label><input id="p-cal" class="inp" style="flex:none" value="{{calDraft}}" onChange="{{onCalDraft}}" placeholder="https://calendar.google.com/…/basic.ics">
+    <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{calWhoChips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.name}}</button></sc-for></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button onClick="{{addCal}}" class="btn btn-p">Ajouter</button><button onClick="{{refreshCalsNow}}" class="btn btn-s">Actualiser</button></div>
+    <div class="mut">{{calStatus}}</div>
+  </section>
+  <section class="pc">
+    <h2>Données d'exemple</h2>
+    <div class="mut">Efface la famille, l'agenda, les défis, les courses et le frigo d'exemple sur ce téléphone.</div>
+    <button onClick="{{resetDemo}}" style="{{resetStyle}}">{{resetLabel}}</button>
+  </section>
+  <section class="pc">
+    <h2>Sauvegarde</h2>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button onClick="{{exportBackup}}" class="btn btn-p">Exporter</button><label for="p-restore" class="btn btn-s" style="display:flex;align-items:center;cursor:pointer">Restaurer</label><input id="p-restore" type="file" accept="application/json,.json" onChange="{{importBackup}}" class="sr"></div>
+  </section>
+</sc-if>
+</main>
+
+<!--FX-->
+
+<nav class="ph-nav" aria-label="Navigation principale">
+  <button onClick="{{goHome}}" style="{{pNavHome}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Accueil</button>
+  <button onClick="{{goCourses}}" style="{{pNavCourses}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Courses</button>
+  <button onClick="{{goRepas}}" style="{{pNavRepas}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v8a3 3 0 0 0 6 0V3"/><path d="M7 3v18"/><path d="M17 3c-2 2-3 5-3 8h4V21"/></svg>Menus</button>
+  <button onClick="{{goAgenda}}" style="{{pNavAgenda}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button onClick="{{goPlus}}" style="{{pNavPlus}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Plus</button>
+</nav>
+
+<sc-if value="{{hasRecipe}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closeRecipe}}" aria-label="Fermer la recette"></button>
+  <div class="sheet" style="max-height:94%">
+    <div style="position:relative;height:150px;border-radius:20px;background:{{recipe.bg}};display:flex;align-items:center;justify-content:center">
+      <sc-if value="{{recipe.img}}" hint-placeholder-val="{{false}}"><img src="{{recipe.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px"></sc-if><sc-if value="{{recipe.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="128" height="128" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{recipe.c}}"/><circle cx="47" cy="54" r="8" fill="{{recipe.c2}}"/><circle cx="71" cy="67" r="6" fill="{{recipe.c2}}"/><circle cx="66" cy="49" r="4" fill="{{recipe.c3}}"/></svg></sc-if>
+      <button onClick="{{closeRecipe}}" aria-label="Fermer" style="position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">{{recipe.t}}</h2>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><span style="background:var(--soft);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600">{{recipe.time}}</span><span style="background:var(--soft);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600">{{servings}} personnes</span></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{editRecipe}}" class="btn btn-s" style="height:44px;font-size:14px">Modifier</button></sc-if><sc-if value="{{hasSlot}}" hint-placeholder-val="{{false}}"><button onClick="{{changeMeal}}" class="btn btn-s" style="height:44px;font-size:14px">Changer ce repas</button></sc-if></div>
+    <button onClick="{{listenRecipe}}" class="btn btn-s" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>{{listenRecipeLabel}}</button>
+    <div class="lbl">INGRÉDIENTS</div>
+    <div><sc-for list="{{recipe.ing}}" as="g" hint-placeholder-count="4"><div style="padding:7px 0;border-bottom:1px solid var(--soft);font-size:15px">{{g}}</div></sc-for>
+    <button onClick="{{addToCart}}" style="{{cartBtn}}"><sc-if value="{{added}}" hint-placeholder-val="{{false}}">Ajouté à la liste de courses ✓</sc-if><sc-if value="{{notAdded}}" hint-placeholder-val="{{true}}">Ajouter les ingrédients aux courses</sc-if></button></div>
+    <div class="lbl">PRÉPARATION</div>
+    <sc-for list="{{recipe.steps}}" as="s" hint-placeholder-count="3"><div class="row" style="align-items:flex-start"><span style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{s.n}}</span><span style="font-size:15px;line-height:1.45">{{s.s}}</span></div></sc-for>
+  </div>
+</sc-if>
+
+<sc-if value="{{genOpen}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closeGen}}" aria-label="Fermer"></button>
+  <div class="sheet">
+    <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">Menus automatiques</h2>
+    <div class="mut">{{lockedLine}}</div>
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">Rapide en semaine</span><button onClick="{{toggleGenQuick}}" aria-label="Rapide en semaine" aria-pressed="{{genQuickPressed}}" style="{{genQuickTrack}}"><span class="knob"></span></button></div>
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">2 dîners végétariens</span><button onClick="{{toggleGenVeg}}" aria-label="Au moins 2 dîners végétariens" aria-pressed="{{genVegPressed}}" style="{{genVegTrack}}"><span class="knob"></span></button></div>
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">Vider le frigo d'abord</span><button onClick="{{toggleGenFridge}}" aria-label="Vider le frigo d'abord" aria-pressed="{{genFridgePressed}}" style="{{genFridgeTrack}}"><span class="knob"></span></button></div>
+    <div class="row"><button onClick="{{closeGen}}" class="btn btn-s" style="flex:1">Annuler</button><button onClick="{{doGenerate}}" class="btn btn-p" style="flex:2">Générer ma semaine</button></div>
+  </div>
+</sc-if>
+
+<sc-if value="{{addEvt}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closeAddEvt}}" aria-label="Fermer"></button>
+  <div class="sheet">
+    <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">Nouvel événement</h2>
+    <label for="p-evt" class="sr">Quoi ?</label>
+    <input id="p-evt" class="inp" style="flex:none" value="{{evtTitle}}" onChange="{{onEvtTitle}}" placeholder="Dentiste, anniversaire…">
+    <div class="lbl">JOUR</div>
+    <div class="row" style="gap:5px;flex-wrap:wrap"><sc-for list="{{evtDays}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" aria-label="{{c.full}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+    <div class="row"><label for="p-time" class="lbl" style="width:60px">HEURE</label><input id="p-time" type="time" value="{{evtTime}}" onChange="{{onEvtTime}}" class="inp" style="flex:none;width:140px"></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button onClick="{{evtOnce}}" style="{{evtOnceStyle}}">Une fois</button><button onClick="{{evtWeekly}}" style="{{evtWeeklyStyle}}">Chaque semaine</button></div>
+    <div class="lbl">POUR</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{evtWho}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.name}}</button></sc-for></div>
+    <div class="row"><button onClick="{{closeAddEvt}}" class="btn btn-s" style="flex:1">Annuler</button><button onClick="{{saveEvt}}" class="btn btn-p" style="flex:2">Ajouter</button></div>
+  </div>
+</sc-if>
+
+<sc-if value="{{hasEvtSel}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closeEvtSel}}" aria-label="Fermer"></button>
+  <div class="sheet">
+    <div class="mut">{{evtSelWhen}}</div>
+    <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">{{evtSelTitle}}</h2>
+    <div class="mut">{{evtSelInfo}}</div>
+    <div class="row"><button onClick="{{closeEvtSel}}" class="btn btn-s" style="flex:1">Fermer</button><sc-if value="{{evtCanDel}}" hint-placeholder-val="{{true}}"><button onClick="{{deleteEvt}}" class="btn" style="flex:1;background:#B3261E;color:#fff">Supprimer</button></sc-if></div>
+  </div>
+</sc-if>
+
+
+<sc-if value="{{editOpen}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closeEditor}}" aria-label="Fermer"></button>
+  <div class="sheet" style="max-height:94%">
+    <div class="row" style="justify-content:space-between"><h2 style="font-family:Outfit,sans-serif;font-size:22px;margin:0;font-weight:600">{{eTitle}}</h2><button onClick="{{togglePaste}}" class="btn btn-s" style="height:40px;font-size:13px;padding:0 12px">Coller un texte</button></div>
+    <div class="row"><label for="pe-url" class="sr">Lien de la recette</label><input id="pe-url" class="inp" value="{{eUrl}}" onChange="{{onEUrl}}" placeholder="Importer depuis un lien…"><button onClick="{{importUrl}}" class="btn btn-p">{{importLabel}}</button></div>
+    <sc-if value="{{ePasteOpen}}" hint-placeholder-val="{{false}}"><label for="pe-paste" class="sr">Recette copiée</label><textarea id="pe-paste" rows="5" value="{{ePaste}}" onChange="{{onEPaste}}" placeholder="Collez ici une recette copiée…" style="border:0;border-radius:14px;background:var(--soft);padding:12px 14px;font-size:16px;line-height:1.45;color:var(--text);resize:none;font-family:Inter,sans-serif"></textarea><button onClick="{{applyPaste}}" class="btn btn-p">Remplir la fiche</button></sc-if>
+    <label for="pe-t" class="lbl">NOM</label><input id="pe-t" class="inp" style="flex:none" value="{{eT}}" onChange="{{onET}}" placeholder="Ex. : Gratin de pâtes">
+    <label for="pe-time" class="lbl">TEMPS</label><input id="pe-time" class="inp" style="flex:none" value="{{eTime}}" onChange="{{onETime}}" placeholder="Ex. : 30 min">
+    <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{eServ}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">Végétarien</span><button onClick="{{toggleEVeg}}" aria-label="Végétarien" aria-pressed="{{eVegPressed}}" style="{{eVegTrack}}"><span class="knob"></span></button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{ePals}}" as="p" hint-placeholder-count="8"><button onClick="{{p.pick}}" aria-label="{{p.label}}" style="{{p.style}}"></button></sc-for></div>
+    <div class="row"><sc-if value="{{eHasImg}}" hint-placeholder-val="{{false}}"><img src="{{eImg}}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"></sc-if><label for="pe-photo" class="btn btn-p" style="display:flex;align-items:center;cursor:pointer">Photo du plat</label><input id="pe-photo" type="file" accept="image/*" capture="environment" onChange="{{onDishPhoto}}" class="sr"></div>
+    <label for="pe-ing" class="lbl">INGRÉDIENTS (UN PAR LIGNE)</label><textarea id="pe-ing" rows="6" value="{{eIng}}" onChange="{{onEIng}}" style="border:0;border-radius:14px;background:var(--soft);padding:12px 14px;font-size:16px;line-height:1.45;color:var(--text);resize:none;font-family:Inter,sans-serif"></textarea>
+    <label for="pe-steps" class="lbl">ÉTAPES (UNE PAR LIGNE)</label><textarea id="pe-steps" rows="6" value="{{eSteps}}" onChange="{{onESteps}}" style="border:0;border-radius:14px;background:var(--soft);padding:12px 14px;font-size:16px;line-height:1.45;color:var(--text);resize:none;font-family:Inter,sans-serif"></textarea>
+    <div class="row"><sc-if value="{{eCanDel}}" hint-placeholder-val="{{false}}"><button onClick="{{deleteRecipe}}" style="{{eDelStyle}}">{{eDelLabel}}</button></sc-if><button onClick="{{closeEditor}}" class="btn btn-s" style="flex:1">Annuler</button><button onClick="{{saveRecipe}}" class="btn btn-p" style="flex:1">Enregistrer</button></div>
+  </div>
+</sc-if>
+
+<sc-if value="{{pickOpen}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closePick}}" aria-label="Fermer"></button>
+  <div class="sheet" style="max-height:92%;height:92%">
+    <div class="row" style="justify-content:space-between"><div><h2 style="font-family:Outfit,sans-serif;font-size:22px;margin:0;font-weight:600">{{pickTitle}}</h2><div class="mut">{{pickSub}}</div></div><button onClick="{{pickNew}}" class="btn btn-p" style="height:44px;padding:0 12px">+ Nouvelle</button></div>
+    <label for="pp-q" class="sr">Rechercher</label><input id="pp-q" class="inp" style="flex:none" value="{{pickQ}}" onChange="{{onPickQ}}" placeholder="Rechercher…">
+    <sc-for list="{{pickList}}" as="m" hint-placeholder-count="6">
+      <button onClick="{{m.pick}}" style="border:0;text-align:left;background:{{m.bg}};color:#17262C;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:12px;min-height:60px">
+        <sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0"></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true" style="flex-shrink:0"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{m.c}}"/><circle cx="47" cy="54" r="8" fill="{{m.c2}}"/><circle cx="66" cy="49" r="4" fill="{{m.c3}}"/></svg></sc-if>
+        <span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:15px">{{m.t}}</span><span style="display:block;font-size:12px;color:#4A3B2A">{{m.time}}<sc-if value="{{m.veg}}" hint-placeholder-val="{{false}}"> · végétarien</sc-if><sc-if value="{{m.own}}" hint-placeholder-val="{{false}}"> · perso</sc-if></span></span>
+      </button>
+    </sc-for>
+    <button onClick="{{closePick}}" class="btn btn-s">Fermer</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{shopOpen}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closeShop}}" aria-label="Fermer"></button>
+  <div class="sheet" style="max-height:92%">
+    <div class="row" style="justify-content:space-between"><h2 style="font-family:Outfit,sans-serif;font-size:22px;margin:0;font-weight:600">Boutique des récompenses</h2><button onClick="{{closeShop}}" aria-label="Fermer" style="width:44px;height:44px;border:0;border-radius:14px;background:var(--soft);color:var(--text);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <sc-for list="{{shopMembers}}" as="m" hint-placeholder-count="4">
+      <div class="row" style="background:var(--soft);border-radius:16px;padding:10px 12px">
+        <span style="width:36px;height:36px;border-radius:50%;background:{{m.tint}};color:#17262C;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{m.initial}}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">{{m.name}} · {{m.wallet}} ★</div><div class="mut" style="font-size:12px">{{m.badgeLine}}</div></div>
+        <sc-if value="{{m.hasStreak}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:3px;color:#C2410C;font-weight:700;font-size:13px"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>{{m.streak}} j</span></sc-if>
+      </div>
+    </sc-for>
+    <div class="lbl">RÉCOMPENSES</div>
+    <sc-for list="{{shopR}}" as="w" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--soft);padding-bottom:10px">
+        <div class="row"><span style="flex:1;font-weight:600;font-size:15px">{{w.label}}</span><span style="font-weight:700">{{w.cost}} ★</span><button onClick="{{w.choose}}" class="btn btn-a" style="height:40px;padding:0 12px;font-size:13px">Échanger</button></div>
+        <sc-if value="{{w.open}}" hint-placeholder-val="{{false}}"><div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{w.buyers}}" as="b" hint-placeholder-count="4"><button onClick="{{b.buy}}" style="{{b.style}}">{{b.name}}</button></sc-for></div></sc-if>
+      </div>
+    </sc-for>
+    <sc-if value="{{hasRedeemed}}" hint-placeholder-val="{{false}}"><div class="lbl">DERNIERS ÉCHANGES</div><sc-for list="{{redeemedList}}" as="g" hint-placeholder-count="3"><div class="row" style="justify-content:space-between;font-size:14px"><span>{{g.text}}</span><span class="mut">−{{g.cost}} ★</span></div></sc-for></sc-if>
+  </div>
+</sc-if>
+
+<sc-if value="{{meAsk}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{skipMe}}" aria-label="Plus tard"></button>
+  <div class="sheet">
+    <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">Qui utilise ce téléphone ?</h2>
+    <div class="mut">Vos mots, événements et défis seront attribués automatiquement. Modifiable dans Réglages.</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{meChips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}};height:48px;font-size:15px">{{c.name}}</button></sc-for></div>
+    <button onClick="{{skipMe}}" class="btn btn-s">Plus tard</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{hasReminder}}" hint-placeholder-val="{{false}}"><div class="popA" role="alert" style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);background:var(--accent);color:#17262C;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,0.25);z-index:20"><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:800;letter-spacing:1.2px">{{remTitle}}</div><div style="font-size:16px;font-weight:700">{{remText}}</div></div><button onClick="{{dismissRem}}" style="height:44px;padding:0 14px;border:0;border-radius:14px;background:#17262B;color:#FFFFFF;font-weight:700">OK</button></div></sc-if>
+<sc-if value="{{showConfetti}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;--fall:110vh"><sc-for list="{{confetti}}" as="c" hint-placeholder-count="0"><span class="confetti" style="{{c.style}}"></span></sc-for></div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status" style="position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:#17262B;color:#FFFFFF;border:1px solid rgba(255,255,255,0.18);border-radius:18px;padding:12px 18px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,0.25);max-width:90%;width:max-content;pointer-events:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{th.accent}}" aria-hidden="true" style="flex-shrink:0"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>{{toast}}</div></sc-if>
+</div>

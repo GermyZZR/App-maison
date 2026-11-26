@@ -1,0 +1,18 @@
+# App Maison — site statique déjà construit (dossier site/) + petits services serveur (netlify/functions)
+[build]
+  publish = "site"
+  command = "echo 'Site déjà construit'"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

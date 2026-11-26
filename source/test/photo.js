@@ -1,0 +1,23 @@
+const puppeteer = require('/home/claude/build/node_modules/puppeteer-core');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const dev = async () => { const c = await b.createBrowserContext(); const p = await c.newPage(); await p.setViewport({ width: 1280, height: 800 });
+    await p.evaluateOnNewDocument(() => { window.__DBX_API = { auth: 'http://localhost:8766/auth', token: 'http://localhost:8766/oauth2/token', rpc: 'http://localhost:8766/2', content: 'http://localhost:8766/2' }; if (!localStorage.getItem('maison.dbx')) localStorage.setItem('maison.dbx', JSON.stringify({ key: 'k', refresh: 'ref' })); });
+    await p.goto('http://localhost:8765/', { waitUntil: 'networkidle0' }); await wait(2500); return p; };
+  const click = (p, t) => p.evaluate((t) => { const el = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().indexOf(t) === 0); if (el) el.click(); return !!el; }, t);
+  const A = await dev();
+  await A.evaluate(() => [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim() === 'Repas').click()); await wait(200);
+  await A.evaluate(() => document.querySelectorAll('[aria-label^="Recette"]')[0].click()); await wait(300);
+  await click(A, 'Modifier la recette'); await wait(300);
+  const inp = await A.$('#e-photo'); await inp.uploadFile('/home/claude/app/test/plat.jpg'); await wait(1500);
+  await click(A, 'Enregistrer'); await wait(5000);
+  const st = await (await fetch('http://localhost:8766/__state')).json();
+  console.log('photos dans Dropbox :', st.photos);
+  const B = await dev(); await wait(4000);
+  await B.evaluate(() => [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim() === 'Repas').click()); await wait(500);
+  const img = await B.evaluate(() => { const t = document.querySelectorAll('[aria-label^="Recette"]')[0]; return !!t.querySelector('img'); });
+  console.log('photo visible sur le 2e appareil :', img);
+  await B.screenshot({ path: 'test/out4/photo-sync.png' });
+  await b.close();
+})();

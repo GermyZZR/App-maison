@@ -1,0 +1,10 @@
+<sc-if value="{{fxOn}}" hint-placeholder-val="{{false}}">
+<div class="fx" aria-hidden="true" style="{{fxBox}}">
+  <sc-if value="{{fxGarland}}" hint-placeholder-val="{{false}}">
+    <svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="{{garStyle}}"><path d="{{garPath}}" stroke="#2F4A36" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/></svg>
+    <sc-for list="{{bulbs}}" as="b" hint-placeholder-count="0"><span class="bulb" style="{{b.style}}"></span></sc-for>
+  </sc-if>
+  <sc-for list="{{fxParts}}" as="p" hint-placeholder-count="0"><span class="{{p.cls}}" style="{{p.style}}"><sc-if value="{{p.svg}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="{{p.d}}" fill="{{p.color}}"/><path d="{{p.d2}}" fill="{{p.color2}}"/></svg></sc-if></span></sc-for>
+  <sc-for list="{{bursts}}" as="b" hint-placeholder-count="0"><span class="burst" style="{{b.style}}"><sc-for list="{{b.dots}}" as="d" hint-placeholder-count="0"><i style="{{d.style}}"></i></sc-for></span></sc-for>
+</div>
+</sc-if>

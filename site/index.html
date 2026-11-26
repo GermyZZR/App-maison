@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17262B">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Maison</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+html,body{margin:0;height:100%;background:#17262B;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
+input{-webkit-user-select:text;user-select:text}
+input,label,section > *,.popA > *{flex-shrink:0}
+.toast{pointer-events:none}
+html.phone #stage{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;transform:none}
+.sr{position:absolute;left:-9999px}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--soft);color:var(--text);font-family:Inter,sans-serif;overflow:hidden}
+.ph-head{padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.ph-main{flex:1;overflow:auto;padding:4px 14px 18px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.ph-main > *{flex-shrink:0}
+.ph-nav{display:flex;gap:4px;background:var(--primary);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.pc{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.pc h2{font-family:Outfit,sans-serif;font-size:19px;margin:0;font-weight:600}
+.tile{border:0;text-align:left;min-height:132px;color:var(--text);gap:6px}
+.tile .ic{width:44px;height:44px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--muted)}
+.mut{font-size:13px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.btn{height:48px;padding:0 18px;border:0;border-radius:14px;font-weight:600;font-size:15px;flex-shrink:0}
+.btn-p{background:var(--primary);color:#fff}
+.btn-a{background:var(--accent);color:#17262C;font-weight:700}
+.btn-s{background:var(--soft);color:var(--text)}
+.inp{height:48px;border:0;border-radius:14px;background:var(--soft);padding:0 14px;font-size:16px;color:var(--text);min-width:0;flex:1}
+.pc .inp{background:var(--soft)}
+.ph-main > .row .inp{background:var(--card)}
+.knob{width:26px;height:26px;border-radius:50%;background:#fff;display:block}
+.scrim{position:absolute;inset:0;border:0;background:rgba(23,38,43,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--card);color:var(--text);border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:12px;animation:sheetUp .28s ease both}
+.sheet > *{flex-shrink:0}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips > *{flex-shrink:0}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.fx .p{position:absolute;top:0;display:block}
+.fx .p svg{display:block}
+@keyframes fxFall{0%{transform:translate3d(0,-40px,0) rotate(0)}100%{transform:translate3d(var(--dx),var(--fall),0) rotate(var(--rot))}}
+@keyframes fxRise{0%{transform:translate3d(0,var(--fall),0) scale(.7);opacity:0}12%{opacity:var(--op)}85%{opacity:var(--op)}100%{transform:translate3d(var(--dx),-60px,0) scale(1);opacity:0}}
+@keyframes fxFly{0%{transform:translate3d(-80px,0,0)}100%{transform:translate3d(var(--w),var(--dy),0)}}
+@keyframes fxFlap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+@keyframes fxTwinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes fxBurst{0%{transform:rotate(var(--a)) translateY(0);opacity:0}8%{opacity:1}60%{opacity:1}100%{transform:rotate(var(--a)) translateY(var(--r));opacity:0}}
+.fx .fall{animation:fxFall linear infinite}
+.fx .rise{animation:fxRise ease-in-out infinite}
+.fx .fly{animation:fxFly linear infinite}
+.fx .fly svg{animation:fxFlap .35s ease-in-out infinite}
+.fx .bulb{position:absolute;border-radius:50% 50% 45% 45%;animation:fxTwinkle 1.6s ease-in-out infinite}
+.fx .burst{position:absolute;width:0;height:0}
+.fx .burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;animation:fxBurst 2.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.fx{display:none}}
+
+body{margin:0}
+*{box-sizing:border-box}
+button{font:inherit;cursor:pointer;transition:transform .12s ease,background-color .2s ease,opacity .2s}
+button:active{transform:scale(.96)}
+input{font:inherit}
+a{color:#17262B}a:hover{color:#000}
+main > *{animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popA{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes popB{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.popA{animation:popA .45s cubic-bezier(.2,.9,.3,1.25) both}
+.popB{animation:popB .45s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+.slideIn{animation:slideIn .32s ease both}
+@keyframes fall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(830px) rotate(620deg);opacity:.2}}
+.confetti{position:absolute;top:0;height:14px;border-radius:3px;animation:fall 1.7s cubic-bezier(.3,.6,.6,1) both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast{animation:toastIn .3s ease both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module" src="app.js?v=20261126-090943"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; location.reload(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+const puppeteer = require('/home/claude/build/node_modules/puppeteer-core');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await b.createBrowserContext(); const T = await ctx.newPage(); await T.setViewport({ width: 1280, height: 800 });
+  await T.goto('http://localhost:8765/', { waitUntil: 'networkidle0' }); await wait(800);
+  await T.evaluate(() => [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim() === 'Agenda').click()); await wait(300);
+  await T.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === '+ Événement').click()); await wait(500);
+  await T.focus('#evt-title'); await T.keyboard.type('Dentiste');
+  const t5 = await T.evaluate(() => { const d = new Date(Date.now() + 5 * 60000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); });
+  await T.evaluate((v) => { const i = document.querySelector('#evt-time'); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; setter.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); }, t5);
+  await wait(200);
+  const c = await T.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().indexOf('Ajouter à') === 0); if (b) b.click(); return b && b.textContent; });
+  await wait(800);
+  const st = await T.evaluate(() => JSON.parse(localStorage.getItem('maison.v1')));
+  console.log('button', c, 'events', st.events.filter((e) => e.title === 'Dentiste').map((e) => JSON.stringify(e)));
+  await T.reload({ waitUntil: 'networkidle0' }); await wait(1500);
+  console.log('alert', await T.evaluate(() => { const a = document.querySelector('[role="alert"]'); return a && a.textContent; }));
+  await T.screenshot({ path: 'test/out4/08-rappel.png' });
+  await b.close();
+})();
