@@ -54,6 +54,7 @@ index = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#17262B">
+<meta name="robots" content="noindex, nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -138,6 +139,7 @@ manifest = {
         {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}
     ]
 }
+open(DIST + '/robots.txt', 'w').write('User-agent: *\nDisallow: /\n')
 open(DIST + '/manifest.webmanifest', 'w').write(json.dumps(manifest, ensure_ascii=False, indent=1))
 
 def icon(size, maskable):
