@@ -215,9 +215,22 @@ function saveSoon(st) {
 }
 
 // ---------- Écran toujours allumé ----------
+// Le verrou est relâché par Android à chaque sortie de l'app, ou refusé en mode économie d'énergie :
+// on le redemande à chaque retour et au moindre toucher. window.__wakeState sert au diagnostic (Réglages).
+let wakeSentinel = null;
 async function keepAwake() {
-  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {}
+  if (window.__isPhone) return;
+  if (!('wakeLock' in navigator)) { window.__wakeState = 'non pris en charge'; return; }
+  if (wakeSentinel && !wakeSentinel.released) return;
+  if (document.visibilityState !== 'visible') return;
+  try {
+    wakeSentinel = await navigator.wakeLock.request('screen');
+    window.__wakeState = 'actif';
+    wakeSentinel.addEventListener('release', () => { wakeSentinel = null; window.__wakeState = 'relâché'; setTimeout(keepAwake, 1000); });
+  } catch (e) { wakeSentinel = null; window.__wakeState = 'refusé (' + (e && e.name || 'erreur') + ')'; }
 }
+setInterval(keepAwake, 30000);
+addEventListener('pointerdown', () => { if (!wakeSentinel) keepAwake(); }, true);
 
 // ---------- Mise à l'échelle 1280×800 ----------
 function fit() {

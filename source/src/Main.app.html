@@ -424,10 +424,17 @@ main > *{animation:fadeUp .35s ease both}
 <sc-if value="{{isAgenda}}" hint-placeholder-val="{{false}}">
   <div style="display:flex;justify-content:space-between;align-items:flex-end">
     <div>
-      <div style="font-size:15px;color:{{th.muted}};font-weight:500">{{weekLabel}}</div>
+      <div style="font-size:15px;color:{{th.muted}};font-weight:500">{{agRel}}</div>
       <h1 style="font-family:Outfit,sans-serif;font-size:40px;margin:4px 0 0;font-weight:600;letter-spacing:-0.5px">Agenda de la famille</h1>
     </div>
-    <button onClick="{{openAddEvt}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">+ Événement</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button onClick="{{agPrev}}" aria-label="Semaine précédente" style="width:52px;height:52px;border:0;border-radius:16px;background:{{th.card}};color:{{th.text}};font-size:24px;font-weight:700">‹</button>
+      <div style="min-width:230px;text-align:center;font-weight:600;font-size:16px">{{agLabel}}</div>
+      <button onClick="{{agNext}}" aria-label="Semaine suivante" style="width:52px;height:52px;border:0;border-radius:16px;background:{{th.card}};color:{{th.text}};font-size:24px;font-weight:700">›</button>
+      <sc-if value="{{agNotNow}}" hint-placeholder-val="{{false}}"><button onClick="{{agToday}}" style="height:52px;padding:0 16px;border:0;border-radius:16px;background:{{th.soft}};color:{{th.text}};font-weight:600">Aujourd'hui</button></sc-if>
+      <label aria-label="Choisir une date" style="position:relative;width:52px;height:52px;border-radius:16px;background:{{th.card}};display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><input type="date" value="{{agDate}}" onChange="{{onAgDate}}" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;border:0"></label>
+      <button onClick="{{openAddEvt}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">+ Événement</button>
+    </div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <span style="font-size:13px;color:{{th.muted}};font-weight:600;margin-right:4px">Afficher :</span>
@@ -437,11 +444,11 @@ main > *{animation:fadeUp .35s ease both}
       </button>
     </sc-for>
   </div>
-  <div style="flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-height:0">
+  <div ontouchstart="{{agTs}}" ontouchend="{{agTe}}" style="flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-height:0">
     <sc-for list="{{agendaDays}}" as="d" hint-placeholder-count="7">
       <div style="display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0">
-        <div style="{{d.headStyle}}"><div style="font-size:13px;font-weight:600">{{d.d}}</div><div style="font-family:Outfit,sans-serif;font-size:22px;font-weight:600;line-height:1.1">{{d.n}}</div></div>
-        <div style="flex:1;background:{{th.card}};border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0">
+        <button onClick="{{d.pickDay}}" aria-pressed="{{d.isSel}}" style="{{d.headStyle}}"><div style="font-size:13px;font-weight:600">{{d.d}}</div><div style="font-family:Outfit,sans-serif;font-size:22px;font-weight:600;line-height:1.1">{{d.n}}</div></button>
+        <div style="{{d.colStyle}}">
           <sc-for list="{{d.events}}" as="e" hint-placeholder-count="2">
             <button onClick="{{e.pick}}" aria-label="{{e.title}}, {{e.time}}" style="background:{{e.tint}};color:#17262C;border-radius:14px;padding:10px;border:0;text-align:left;width:100%;display:block">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-weight:700;font-size:13px">{{e.time}}</span><span style="width:24px;height:24px;border-radius:50%;background:#FFFFFF;border:2px solid {{e.color}};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{e.initial}}</span></div>
@@ -606,6 +613,7 @@ main > *{animation:fadeUp .35s ease both}
           <div><div style="font-size:14px;font-weight:600">Rallumer quand quelqu'un passe</div><div style="font-size:13px;color:{{th.muted}}">La caméra repère un mouvement la nuit. Rien n'est enregistré ni envoyé</div></div>
           <button onClick="{{toggleCam}}" aria-label="Rallumer quand quelqu'un passe" aria-pressed="{{camPressed}}" style="{{camTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
         </div>
+        <div style="font-size:13px;color:{{th.muted}}">Écran maintenu allumé par l'app : <b>{{wakeState}}</b></div>
       </section>
 
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
@@ -1476,18 +1484,18 @@ class Component extends DCLogic {
     this.chime('success');
     this.toastMsg(e.label + ' : fait ! Prochain rappel dans ' + e.every + ' jours');
   }
-  weekMonday() {
+  weekMonday(off) {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * (off || 0));
     return d;
   }
   iso(d) {
     const p = (n) => String(n).padStart(2, '0');
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
-  eventsThisWeek() {
-    const m = this.weekMonday();
+  eventsThisWeek(off) {
+    const m = this.weekMonday(off);
     const dates = [0, 1, 2, 3, 4, 5, 6].map((i) => this.iso(new Date(m.getFullYear(), m.getMonth(), m.getDate() + i)));
     return (this.state.events || []).concat(this.state.extEvents || []).map((e) => {
       if (e.every) return e;
@@ -1876,8 +1884,9 @@ class Component extends DCLogic {
   }
   icsWeek(text, cal, idx) {
     const unesc = (s) => String(s || '').replace(/\\n/gi, ' ').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\').trim();
-    const mon = this.weekMonday();
-    const week = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
+    // plage : 8 semaines en arrière, 26 semaines en avant (pour feuilleter l'agenda)
+    const mon = this.weekMonday(-8);
+    const week = Array.from({ length: 34 * 7 }, (_, i) => new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
     const ymd = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
     const CODES = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
     const evs = this.parseICS(text);
@@ -1894,7 +1903,8 @@ class Component extends DCLogic {
       const n = Math.max(1, parseInt(rr.INTERVAL || '1', 10));
       const ex = {};
       e.EXDATE.forEach((v) => { ex[+v] = true; });
-      week.forEach((d, i) => {
+      week.forEach((d) => {
+        const i = (d.getDay() + 6) % 7;
         const k = ymd(d);
         let hit = false;
         if (!e.RRULE) hit = k === ymd(s0);
@@ -1926,7 +1936,7 @@ class Component extends DCLogic {
         if (!okLists.length) { this.setState({ calStatus: 'Agendas injoignables (vérifiez le lien, ou le site Netlify)' }); return; }
         const all = [].concat.apply([], okLists);
         const d = new Date();
-        this.setState({ extEvents: all, calStatus: 'Mis à jour à ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + all.length + ' événement' + (all.length > 1 ? 's' : '') + ' cette semaine' + (okLists.length < lists.length ? ' (un agenda n’a pas répondu)' : '') });
+        this.setState({ extEvents: all, calStatus: 'Mis à jour à ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + (() => { const m = this.iso(this.weekMonday()), e = this.iso(this.weekMonday(1)); const n = all.filter((x) => x.date >= m && x.date < e).length; return n + ' événement' + (n > 1 ? 's' : ''); })() + ' cette semaine' + (okLists.length < lists.length ? ' (un agenda n’a pas répondu)' : '') });
         if (manual) this.toastMsg('Agendas Google mis à jour');
       });
   }
@@ -1976,7 +1986,7 @@ class Component extends DCLogic {
       fetch(this.api('/push'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'notify', code: this.state.famCode, title, body, tag, exceptEndpoint: this.state.pushEndpoint || '' }) }).catch(() => {});
     } catch (e) {}
   }
-  go(tab) { this.setState({ tab, recipe: null }); }
+  go(tab) { this.setState(tab === 'agenda' && this.state.tab !== 'agenda' ? { tab, recipe: null, agWeek: 0, agDay: null } : { tab, recipe: null }); }
   addItem(label) {
     const l = (label || '').trim();
     if (!l) return;
@@ -2083,12 +2093,24 @@ class Component extends DCLogic {
     const dots = (nSlides > 12 ? [] : Array.from({ length: nSlides })).map((s, i) => ({ style: 'height:8px;border-radius:4px;' + (i === st.slide % nSlides ? 'width:26px;background:#fff' : 'width:8px;background:rgba(255,255,255,0.55)') }));
 
     const allEvents = this.eventsThisWeek().filter((e) => mem[e.who]);
+    const agOff = st.agWeek || 0;
+    const agMon = this.weekMonday(agOff);
+    const agWd = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(agMon.getFullYear(), agMon.getMonth(), agMon.getDate() + i));
+    const agEvents = agOff ? this.eventsThisWeek(agOff).filter((e) => mem[e.who]) : allEvents;
+    const agSel = st.agDay == null ? -1 : st.agDay;
+    const agLabel = 'Semaine du ' + agWd[0].getDate() + (agWd[0].getMonth() !== agWd[6].getMonth() ? ' ' + monthName(agWd[0]) : '') + ' au ' + agWd[6].getDate() + ' ' + monthName(agWd[6]) + (agWd[6].getFullYear() !== now.getFullYear() ? ' ' + agWd[6].getFullYear() : '');
+    const agRel = agOff === 0 ? 'Cette semaine' : agOff === 1 ? 'Semaine prochaine' : agOff === -1 ? 'Semaine dernière' : agOff > 0 ? 'Dans ' + agOff + ' semaines' : 'Il y a ' + (-agOff) + ' semaines';
+    const agMove = (n) => () => { this.setState({ agWeek: (this.state.agWeek || 0) + n, agDay: null }); this.chime && this.chime('tap'); };
     const decorate = (e) => Object.assign({}, e, { pick: () => this.setState({ evtSel: e.id }), tint: mem[e.who].tint, color: mem[e.who].color, initial: mem[e.who].initial, sub: e.place || mem[e.who].name });
     const byTime = (a, b) => (a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
     const todayList = allEvents.filter((e) => e.day === todayIdx).sort(byTime).map(decorate);
     const agendaDays = this.days.map((d, i) => {
-      const evs = allEvents.filter((e) => e.day === i && !st.hidden[e.who]).sort(byTime).map(decorate);
-      return { d: d.d, n: d.n, events: evs, empty: evs.length === 0, headStyle: 'height:60px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;' + (i === todayIdx ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.card + ';color:' + th.text) };
+      const evs = agEvents.filter((e) => e.day === i && !st.hidden[e.who]).sort(byTime).map(decorate);
+      const isToday = agOff === 0 && i === todayIdx, isSel = i === agSel;
+      return { d: d.d, n: String(agWd[i].getDate()), events: evs, empty: evs.length === 0, isToday, isSel,
+        pickDay: () => this.setState({ agDay: this.state.agDay === i ? null : i }),
+        headStyle: 'height:60px;width:100%;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;' + (isToday ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.card + ';color:' + th.text) + (isSel ? ';box-shadow:0 0 0 3px ' + th.accent : ''),
+        colStyle: 'flex:1;background:' + th.card + ';border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0' + (isSel ? ';box-shadow:inset 0 0 0 3px ' + th.accent : '') };
     });
     const whoList = st.members.concat([mem.all]);
     const filters = whoList.map((m) => {
@@ -2098,7 +2120,7 @@ class Component extends DCLogic {
         style: 'height:44px;padding:0 16px 0 6px;border:0;border-radius:22px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;' + (off ? 'background:' + th.soft + ';color:' + th.muted + ';opacity:0.6' : 'background:' + m.tint + ';color:#17262C') };
     });
     const DAYL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-    const evtDays = DAYL.map((l, i) => ({ label: l, full: this.days[i].d + ' ' + this.days[i].n, pick: set('evtDay', i), style: chip(st.evtDay === i) + ';width:44px;padding:0' }));
+    const evtDays = DAYL.map((l, i) => ({ label: l, full: this.days[i].d + ' ' + agWd[i].getDate(), pick: set('evtDay', i), style: chip(st.evtDay === i) + ';width:44px;padding:0' }));
     const evtWho = whoList.map((m) => ({ name: m.name, pick: set('evtWho', m.id), style: chip(st.evtWho === m.id) }));
     const cs = st.cookStep;
     const cookSteps = r ? r.steps : [];
@@ -2275,7 +2297,22 @@ class Component extends DCLogic {
       events: todayList.slice(0, 4), todayCount: todayList.length,
       agendaDays, filters,
       addEvt: st.addEvt,
-      openAddEvt: () => this.setState({ addEvt: true, evtTitle: '', evtTime: '18:00', evtDay: todayIdx, evtWho: 'all', evtEvery: false }),
+      openAddEvt: () => this.setState({ addEvt: true, evtTitle: '', evtTime: '18:00', evtDay: agSel >= 0 ? agSel : (agOff === 0 ? todayIdx : 0), evtWho: 'all', evtEvery: false }),
+      agLabel, agRel, agIsNow: agOff === 0, agNotNow: agOff !== 0, agPrev: agMove(-1), agNext: agMove(1), agToday: () => this.setState({ agWeek: 0, agDay: null }),
+      agDate: this.iso(agSel >= 0 ? agWd[agSel] : (agOff === 0 ? now : agWd[0])),
+      onAgDate: (e) => {
+        const v = e && e.target && e.target.value; if (!v) return;
+        const p = v.split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2]);
+        const wk = Math.round((d - this.weekMonday()) / 864e5);
+        this.setState({ agWeek: Math.floor(wk / 7), agDay: (d.getDay() + 6) % 7 });
+      },
+      agTs: (e) => { const t = e.touches && e.touches[0]; this._agSw = t ? [t.clientX, t.clientY] : null; },
+      agTe: (e) => {
+        const a = this._agSw, t = e.changedTouches && e.changedTouches[0]; this._agSw = null;
+        if (!a || !t) return;
+        const dx = t.clientX - a[0], dy = t.clientY - a[1];
+        if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) agMove(dx < 0 ? 1 : -1)();
+      },
       closeAddEvt: set('addEvt', false),
       evtTitle: st.evtTitle, onEvtTitle: (e) => this.setState({ evtTitle: e.target.value }),
       evtTime: st.evtTime, onEvtTime: (e) => this.setState({ evtTime: e.target.value }),
@@ -2283,7 +2320,7 @@ class Component extends DCLogic {
       saveEvt: () => {
         const t = (this.state.evtTitle || '').trim();
         if (!t) return;
-        const m0 = this.weekMonday();
+        const m0 = this.weekMonday(this.state.agWeek || 0);
         const ev = { id: 'ev' + Date.now(), time: this.state.evtTime || '12:00', who: this.state.evtWho, title: t, place: '', every: !!this.state.evtEvery, day: this.state.evtDay };
         if (!ev.every) ev.date = this.iso(new Date(m0.getFullYear(), m0.getMonth(), m0.getDate() + this.state.evtDay));
         this.setState({ events: this.state.events.concat([ev]), addEvt: false });

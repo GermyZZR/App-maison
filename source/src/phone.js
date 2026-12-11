@@ -17,7 +17,7 @@ export function phoneExtras(comp, v) {
     pNavHome: navS(isHome), pNavCourses: navS(tab === 'courses'), pNavRepas: navS(tab === 'repas'), pNavAgenda: navS(tab === 'agenda'), pNavPlus: navS(tab === 'plus' || sub),
     goPlus: () => comp.go('plus'), pBack: () => comp.go('plus'),
     pDays: v.days.map((d, i) => Object.assign({}, d, { long: LONG[i] + ' ' + d.n, today: i === ti, pStyle: dayStyle(i) })),
-    pAgenda: v.agendaDays.map((d, i) => Object.assign({}, d, { long: LONG[i] + ' ' + d.n, today: i === ti, pStyle: dayStyle(i) })),
+    pAgenda: v.agendaDays.map((d, i) => Object.assign({}, d, { long: LONG[i] + ' ' + d.n, today: d.isToday, pStyle: d.isToday ? dayStyle(i) : (d.isSel ? dayStyle(-1) + ';box-shadow:inset 0 0 0 3px var(--accent)' : dayStyle(-1)) })),
     pCats: v.cats.filter((c) => c.items.length),
     noCats: !v.cats.some((c) => c.items.length),
     noToday: !v.events.length,

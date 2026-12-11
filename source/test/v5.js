@@ -23,7 +23,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log('agenda Google :', (st.extEvents || []).map((e) => e.day + ' ' + e.time + ' ' + e.title + (e.place ? ' @' + e.place : '')).join(' | '));
   await nav('Agenda'); await wait(500);
   await T.screenshot({ path: 'test/out4/v5-agenda.png' });
-  await T.evaluate(() => [...document.querySelectorAll('button')].find((x) => (x.getAttribute('aria-label') || '').indexOf('Cours de guitare') === 0).click()); await wait(400);
+  await T.evaluate(() => [...document.querySelectorAll('button')].find((x) => (x.getAttribute('aria-label') || '').indexOf('Marché du samedi') === 0).click()); await wait(400);
   const del = await T.evaluate(() => !![...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Supprimer'));
   const info = await T.evaluate(() => document.body.innerText.indexOf('depuis Google Agenda') >= 0);
   console.log('événement Google : bouton supprimer caché =', !del, '| mention source =', info);

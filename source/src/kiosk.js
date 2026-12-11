@@ -109,6 +109,7 @@ export function kioskExtras(c, v) {
   const url = shareUrl();
   const say = (t) => (c.toastMsg ? c.toastMsg(t) : c.setState({ toast: t }));
   return {
+    wakeState: window.__isPhone ? 'non (téléphone)' : (window.__wakeState || 'en attente'),
     shareQr: qrImg(url),
     shareHasKey: url.indexOf('dbkey=') > 0,
     shareLink: async () => {
