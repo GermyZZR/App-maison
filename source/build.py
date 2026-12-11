@@ -68,7 +68,12 @@ index = f'''<!doctype html>
   document.addEventListener('touchend',go,true);
 }}catch(e){{}}}})();
 </script>
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+// Android 8 et plus ancien : l'installation « app » plante sur certaines tablettes (Huawei).
+// Sans manifeste, Chrome crée un simple raccourci, qui s'ouvre dans Chrome puis passe en plein écran au premier toucher.
+(function(){{ var m = /Android (\d+)/.exec(navigator.userAgent); if (m && +m[1] < 10) return;
+  var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }})();
+</script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Maison</title>
