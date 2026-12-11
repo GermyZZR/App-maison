@@ -56,6 +56,18 @@ index = f'''<!doctype html>
 <meta name="theme-color" content="#17262B">
 <meta name="robots" content="noindex, nofollow">
 <meta name="mobile-web-app-capable" content="yes">
+<script>
+(function(){{try{{
+  var inApp=function(){{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.fullscreenElement||document.webkitFullscreenElement;}};
+  var go=function(){{
+    if(inApp()||Math.min(innerWidth,innerHeight)<560)return;
+    var el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(f){{try{{var r=f.call(el,{{navigationUI:'hide'}});if(r&&r.catch)r.catch(function(){{}});}}catch(e){{}}}}
+  }};
+  document.addEventListener('pointerdown',go,true);
+  document.addEventListener('touchend',go,true);
+}}catch(e){{}}}})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
