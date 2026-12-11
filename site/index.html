@@ -19,7 +19,7 @@ input,label,section > *,.popA > *{flex-shrink:0}
 .toast{pointer-events:none}
 html.phone #stage{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;transform:none}
 .sr{position:absolute;left:-9999px}
-.ph{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--soft);color:var(--text);font-family:Inter,sans-serif;overflow:hidden}
+.ph{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;flex-direction:column;background:var(--soft);color:var(--text);font-family:Inter,sans-serif;overflow:hidden}
 .ph-head{padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .ph-main{flex:1;overflow:auto;padding:4px 14px 18px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 .ph-main > *{flex-shrink:0}
@@ -39,13 +39,13 @@ html.phone #stage{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height
 .pc .inp{background:var(--soft)}
 .ph-main > .row .inp{background:var(--card)}
 .knob{width:26px;height:26px;border-radius:50%;background:#fff;display:block}
-.scrim{position:absolute;inset:0;border:0;background:rgba(23,38,43,.5)}
+.scrim{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;border:0;background:rgba(23,38,43,.5)}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--card);color:var(--text);border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:12px;animation:sheetUp .28s ease both}
 .sheet > *{flex-shrink:0}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips > *{flex-shrink:0}
-.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.fx{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .fx .p{position:absolute;top:0;display:block}
 .fx .p svg{display:block}
 @keyframes fxFall{0%{transform:translate3d(0,-40px,0) rotate(0)}100%{transform:translate3d(var(--dx),var(--fall),0) rotate(var(--rot))}}
@@ -87,7 +87,27 @@ main > *{animation:fadeUp .35s ease both}
 </head>
 <body>
 <div id="stage"></div>
-<script type="module" src="app.js?v=20261126-090943"></script>
+<div id="diag" style="display:none;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;top:0;left:0;right:0;bottom:0;z-index:99;background:#17262B;color:#fff;font:16px/1.5 sans-serif;padding:24px;overflow:auto"></div>
+<script>
+// Diagnostic : si l'app ne démarre pas, on affiche la raison à l'écran (utile sur les vieilles tablettes)
+(function () {
+  if (!window.queueMicrotask) window.queueMicrotask = function (f) { Promise.resolve().then(f); };
+  function show(msg) {
+    var d = document.getElementById('diag');
+    if (!d || d.getAttribute('data-on')) return;
+    d.setAttribute('data-on', '1');
+    var m = navigator.userAgent.match(/Chrome[/](\d+)/);
+    d.innerHTML = '<h2 style="margin:0 0 12px">L’app n’a pas pu démarrer</h2><p>' + msg + '</p><p style="opacity:.75">Navigateur : ' + (m ? 'Chrome ' + m[1] : 'inconnu') + '<br>' + navigator.userAgent + '</p><p>Prends une photo de cet écran et envoie-la à Claude.</p><button onclick="location.reload()" style="font-size:18px;padding:12px 20px;border-radius:12px;border:0;margin-top:8px">Réessayer</button>';
+    d.style.display = 'block';
+  }
+  window.__diag = show;
+  window.addEventListener('error', function (e) { if (!document.getElementById('stage').firstChild) show('Erreur : ' + (e.message || e.type) + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); }, true);
+  window.addEventListener('unhandledrejection', function (e) { if (!document.getElementById('stage').firstChild) show('Erreur : ' + (e.reason && e.reason.message || e.reason)); });
+  setTimeout(function () { if (!document.getElementById('stage').firstChild) show('L’affichage ne s’est pas lancé après 12 secondes.'); }, 12000);
+})();
+</script>
+<script nomodule>window.__diag && window.__diag('Ce navigateur est trop ancien pour l’app (modules JavaScript non pris en charge). Mets à jour Chrome depuis le Play Store.');</script>
+<script type="module" src="app.js?v=20261211-180932"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');

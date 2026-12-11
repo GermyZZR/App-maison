@@ -117,6 +117,26 @@ html.phone #stage{{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;heigh
 </head>
 <body>
 <div id="stage"></div>
+<div id="diag" style="display:none;position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:99;background:#17262B;color:#fff;font:16px/1.5 sans-serif;padding:24px;overflow:auto"></div>
+<script>
+// Diagnostic : si l'app ne démarre pas, on affiche la raison à l'écran (utile sur les vieilles tablettes)
+(function () {{
+  if (!window.queueMicrotask) window.queueMicrotask = function (f) {{ Promise.resolve().then(f); }};
+  function show(msg) {{
+    var d = document.getElementById('diag');
+    if (!d || d.getAttribute('data-on')) return;
+    d.setAttribute('data-on', '1');
+    var m = navigator.userAgent.match(/Chrome[/](\\d+)/);
+    d.innerHTML = '<h2 style="margin:0 0 12px">L’app n’a pas pu démarrer</h2><p>' + msg + '</p><p style="opacity:.75">Navigateur : ' + (m ? 'Chrome ' + m[1] : 'inconnu') + '<br>' + navigator.userAgent + '</p><p>Prends une photo de cet écran et envoie-la à Claude.</p><button onclick="location.reload()" style="font-size:18px;padding:12px 20px;border-radius:12px;border:0;margin-top:8px">Réessayer</button>';
+    d.style.display = 'block';
+  }}
+  window.__diag = show;
+  window.addEventListener('error', function (e) {{ if (!document.getElementById('stage').firstChild) show('Erreur : ' + (e.message || e.type) + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); }}, true);
+  window.addEventListener('unhandledrejection', function (e) {{ if (!document.getElementById('stage').firstChild) show('Erreur : ' + (e.reason && e.reason.message || e.reason)); }});
+  setTimeout(function () {{ if (!document.getElementById('stage').firstChild) show('L’affichage ne s’est pas lancé après 12 secondes.'); }}, 12000);
+}})();
+</script>
+<script nomodule>window.__diag && window.__diag('Ce navigateur est trop ancien pour l’app (modules JavaScript non pris en charge). Mets à jour Chrome depuis le Play Store.');</script>
 <script type="module" src="app.js?v={VERSION}"></script>
 <script>
 if ('serviceWorker' in navigator) {{
@@ -200,6 +220,13 @@ self.addEventListener('fetch', (e) => {{
 }});
 '''
 open(DIST + '/sw.js', 'w').write(sw)
+
+# Repli CSS pour les vieux navigateurs : "inset" est complété par top/right/bottom/left
+import glob as _g
+for _f in _g.glob(DIST + '/*.js') + [DIST + '/index.html']:
+    _s = open(_f, encoding='utf-8').read()
+    _s = re.sub(r'(?<![-\w])inset:0(?![\d.])', 'top:0;right:0;bottom:0;left:0;inset:0', _s)
+    open(_f, 'w', encoding='utf-8').write(_s)
 
 zpath = ROOT + '/app-maison.zip'
 if os.path.exists(zpath): os.remove(zpath)
