@@ -155,6 +155,7 @@ html.lite .fx .fly svg,html.lite .fx .bulb{{animation:none !important}}
 <script nomodule>window.__diag && window.__diag('Ce navigateur est trop ancien pour l’app (modules JavaScript non pris en charge). Mets à jour Chrome depuis le Play Store.');</script>
 <script type="module" src="app.js?v={VERSION}"></script>
 <script>
+if (/github[.]io$/.test(location.hostname)) window.__API = 'https://maisonzzr.netlify.app/api';
 addEventListener('beforeinstallprompt', function(e){{ e.preventDefault(); window.__bip = e; if (window.__onBip) window.__onBip(); }});
 (function(){{
   try {{ if (sessionStorage.getItem('maj')) {{ sessionStorage.removeItem('maj');
@@ -232,7 +233,7 @@ files = ['./', 'index.html', 'app.js?v=' + VERSION, 'runtime.js', 'season.js', '
 sw = f'''const CACHE = 'maison-{VERSION}';
 const FILES = {json.dumps(files)};
 self.addEventListener('install', (e) => {{
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((u) => new Request(u, {{ cache: 'reload' }})))).then(() => self.skipWaiting()));
 }});
 self.addEventListener('activate', (e) => {{
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

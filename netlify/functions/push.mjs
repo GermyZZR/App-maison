@@ -6,7 +6,7 @@
 // "code" est le code famille partagé par la synchro : seuls les appareils de la même famille se notifient entre eux.
 import webpush from 'web-push';
 import { getStore } from '@netlify/blobs';
-import { json, sha } from './_util.mjs';
+import { json, sha, cors } from './_util.mjs';
 
 async function keys(store) {
   let k = await store.get('vapid', { type: 'json' });
@@ -14,7 +14,7 @@ async function keys(store) {
   return k;
 }
 
-export default async (req) => {
+export default cors(async (req) => {
   const store = getStore({ name: 'maison-push', consistency: 'strong' });
   const k = await keys(store);
   if (req.method === 'GET') return json({ publicKey: k.publicKey });
@@ -47,4 +47,4 @@ export default async (req) => {
     return json({ ok: true, sent });
   }
   return json({ error: 'Action inconnue' }, 400);
-};
+});

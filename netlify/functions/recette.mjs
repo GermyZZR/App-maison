@@ -1,5 +1,5 @@
 // Import d'une recette depuis un lien (Marmiton, 750g, Cuisine AZ, etc.) grâce aux données schema.org "Recipe"
-import { json, safeUrl, UA } from './_util.mjs';
+import { json, safeUrl, UA, cors } from './_util.mjs';
 
 const clean = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#039;|&apos;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const isRecipe = (o) => o && (o['@type'] === 'Recipe' || (Array.isArray(o['@type']) && o['@type'].includes('Recipe')));
@@ -35,7 +35,7 @@ function steps(ins) {
 }
 const imageOf = (img) => (typeof img === 'string' ? img : Array.isArray(img) ? imageOf(img[0]) : img && (img.url || img.contentUrl)) || '';
 
-export default async (req) => {
+export default cors(async (req) => {
   const u = safeUrl(new URL(req.url).searchParams.get('url') || '');
   if (!u) return json({ error: 'Lien invalide' }, 400);
   let html;
@@ -64,4 +64,4 @@ export default async (req) => {
     image: imageOf(recipe.image),
     source: u.hostname.replace(/^www\./, '')
   });
-};
+});

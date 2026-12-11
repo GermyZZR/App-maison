@@ -18,3 +18,16 @@ export async function sha(text) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
+
+// L'app est servie par GitHub Pages : on autorise ses appels (CORS)
+const ORIGINS = ['https://germyzzr.github.io', 'https://maisonzzr.netlify.app'];
+export const cors = (handler) => async (req, ctx) => {
+  const o = req.headers.get('origin') || '';
+  const ok = ORIGINS.includes(o) || (process.env.APP_MAISON_TEST === '1' && /^http:\/\/localhost(:\d+)?$/.test(o));
+  const h = { 'Access-Control-Allow-Origin': ok ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+  const res = await handler(req, ctx);
+  const out = new Response(res.body, { status: res.status, headers: res.headers });
+  Object.entries(h).forEach(([k, v]) => out.headers.set(k, v));
+  return out;
+};

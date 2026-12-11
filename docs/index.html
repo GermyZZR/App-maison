@@ -123,8 +123,9 @@ main > *{animation:fadeUp .35s ease both}
 })();
 </script>
 <script nomodule>window.__diag && window.__diag('Ce navigateur est trop ancien pour l’app (modules JavaScript non pris en charge). Mets à jour Chrome depuis le Play Store.');</script>
-<script type="module" src="app.js?v=20261211-184731"></script>
+<script type="module" src="app.js?v=20261211-185724"></script>
 <script>
+if (/github[.]io$/.test(location.hostname)) window.__API = 'https://maisonzzr.netlify.app/api';
 addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip = e; if (window.__onBip) window.__onBip(); });
 (function(){
   try { if (sessionStorage.getItem('maj')) { sessionStorage.removeItem('maj');

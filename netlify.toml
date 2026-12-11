@@ -1,7 +1,10 @@
-# App Maison — site statique déjà construit (dossier site/) + petits services serveur (netlify/functions)
+# App Maison — Netlify ne sert plus que les petits services serveur (netlify/functions).
+# L'app elle-même est publiée gratuitement par GitHub Pages (dossier docs/) : https://germyzzr.github.io/App-maison/
 [build]
-  publish = "site"
-  command = "echo 'Site déjà construit'"
+  publish = "redirect"
+  command = "echo 'Services seulement'"
+  # Netlify ne republie QUE si les services changent (chaque publication coûte 15 crédits sur 300 par mois)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify/ netlify.toml package.json redirect/"
 
 [functions]
   directory = "netlify/functions"
@@ -17,7 +20,6 @@
   [headers.values]
     Cache-Control = "no-cache"
 
-# Site privé : jamais indexé par les moteurs de recherche
 [[headers]]
   for = "/*"
   [headers.values]
