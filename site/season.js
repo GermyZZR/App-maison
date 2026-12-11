@@ -143,13 +143,16 @@ export function seasonExtras(comp, v, phone) {
   const key = current(st);
   const track = (on) => 'width:56px;height:32px;border-radius:16px;border:0;padding:3px;display:flex;flex-shrink:0;' + (on ? 'background:' + th.accent + ';justify-content:flex-end' : 'background:#8A979A;justify-content:flex-start');
   const chip = (on) => 'height:36px;padding:0 12px;border-radius:12px;font-weight:600;font-size:13px;border:0;' + (on ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text);
-  const fx = st.seasonFx ? buildFx(key, phone) : null;
+  let fx = st.seasonFx ? buildFx(key, phone) : null;
+  try { document.documentElement.classList.toggle('lite', !!st.lite); } catch (e) {}
+  if (fx && st.lite) fx = Object.assign({}, fx, { fxParts: fx.fxParts.filter((_, i) => i % 3 === 0), bursts: fx.bursts.slice(0, 2) });
   return Object.assign({
     fxOn: !!fx,
     fxBox: phone ? '--fall:110vh;--w:120vw' : '--fall:860px;--w:1400px',
     seasonName: SEASONS[key].name + (st.seasonPreview ? ' (aperçu)' : ''),
     seasonTrack: track(st.seasonTheme), seasonPressed: st.seasonTheme ? 'true' : 'false', toggleSeason: () => comp.setState({ seasonTheme: !comp.state.seasonTheme }),
     fxTrack: track(st.seasonFx), fxPressed: st.seasonFx ? 'true' : 'false', toggleFx: () => comp.setState({ seasonFx: !comp.state.seasonFx }),
+    liteTrack: track(st.lite), litePressed: st.lite ? 'true' : 'false', toggleLite: () => comp.setState({ lite: !comp.state.lite }),
     seasonChips: [['', 'Auto']].concat(ORDER.map((k) => [k, SEASONS[k].name])).map(([k, l]) => ({ label: l, pick: () => comp.setState({ seasonPreview: k }), style: chip((st.seasonPreview || '') === k) }))
   }, fx || { fxParts: [], bursts: [], bulbs: [], garPath: '', fxGarland: false, garStyle: '' });
 }
