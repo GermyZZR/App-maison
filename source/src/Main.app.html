@@ -567,6 +567,10 @@ main > *{animation:fadeUp .35s ease both}
           <div><div style="font-weight:600;font-size:15px">Effets visuels</div><div style="font-size:13px;color:{{th.muted}}">Neige, guirlandes, feuilles, cœurs, feux d'artifice…</div></div>
           <button onClick="{{toggleFx}}" aria-label="Effets visuels" aria-pressed="{{fxPressed}}" style="{{fxTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-weight:600;font-size:15px">Mode léger</div><div style="font-size:13px;color:{{th.muted}}">Pour une tablette plus ancienne : moins d'animations, d'ombres et d'effets</div></div>
+          <button onClick="{{toggleLite}}" aria-label="Mode léger" aria-pressed="{{litePressed}}" style="{{liteTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:13px;font-weight:600;color:{{th.muted}};margin-right:2px">Aperçu :</span><sc-for list="{{seasonChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
       </section>
 
