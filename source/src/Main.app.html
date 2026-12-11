@@ -508,6 +508,16 @@ main > *{animation:fadeUp .35s ease both}
         <button onClick="{{resetDemo}}" style="{{resetStyle}}">{{resetLabel}}</button>
       </div>
       <div style="height:1px;background:{{th.soft}};margin:6px 0"></div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}}">PARTAGER L'APP SUR UN AUTRE APPAREIL</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <img src="{{shareQr}}" alt="QR code de l'app" width="132" height="132" style="border-radius:12px;background:#fff;flex-shrink:0;image-rendering:pixelated">
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <div style="font-size:13px;color:{{th.muted}}">Scanne ce code avec l'appareil photo du téléphone, ou envoie le lien. Ensuite, dans Chrome : menu ⋮ → « Ajouter à l'écran d'accueil ».</div>
+          <sc-if value="{{shareHasKey}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:{{th.muted}}">Le lien contient déjà la clé Dropbox : il suffira de toucher « Connecter Dropbox ».</div></sc-if>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{shareLink}}" style="{{syncBtnP}}">Partager le lien</button><sc-if value="{{canInstall}}" hint-placeholder-val="{{false}}"><button onClick="{{installHere}}" style="{{syncBtnS}}">Installer sur cet appareil</button></sc-if></div>
+        </div>
+      </div>
+      <div style="height:1px;background:{{th.soft}};margin:6px 0"></div>
       <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}}">SYNCHRONISATION DROPBOX</div>
       <div style="font-size:13px;color:{{th.muted}}">{{syncStatus}}</div>
       <sc-if value="{{syncNotConnected}}" hint-placeholder-val="{{true}}">
@@ -587,6 +597,14 @@ main > *{animation:fadeUp .35s ease both}
         <div style="display:flex;align-items:center;justify-content:space-between">
           <span style="font-size:14px;font-weight:600">Afficher le menu et le prochain rendez-vous</span>
           <button onClick="{{toggleMenu}}" aria-label="Afficher le menu et le prochain rendez-vous" aria-pressed="{{menuPressed}}" style="{{menuTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="width:120px;font-size:14px;font-weight:600">Écran noir la nuit</span>
+          <sc-for list="{{nights}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:14px;font-weight:600">Rallumer quand quelqu'un passe</div><div style="font-size:13px;color:{{th.muted}}">La caméra repère un mouvement la nuit. Rien n'est enregistré ni envoyé</div></div>
+          <button onClick="{{toggleCam}}" aria-label="Rallumer quand quelqu'un passe" aria-pressed="{{camPressed}}" style="{{camTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
         </div>
       </section>
 

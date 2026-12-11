@@ -33,7 +33,7 @@ for fam, weights in (('outfit', (400, 500, 600, 700)), ('inter', (400, 500, 600,
 open(DIST + '/fonts.css', 'w').write('\n'.join(fcss))
 
 shutil.copy(NM + '/preact/dist/preact.module.js', DIST + '/preact.module.js')
-for f in ('runtime.js', 'season.js', 'phone.js', 'sync.js'):
+for f in ('runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js'):
     shutil.copy(ROOT + '/src/' + f, DIST + '/' + f)
 phone_tpl = open(ROOT + '/src/phone.html', encoding='utf-8').read().replace('<!--FX-->', open(ROOT + '/src/fx.html', encoding='utf-8').read())
 
@@ -155,11 +155,33 @@ html.lite .fx .fly svg,html.lite .fx .bulb{{animation:none !important}}
 <script nomodule>window.__diag && window.__diag('Ce navigateur est trop ancien pour l’app (modules JavaScript non pris en charge). Mets à jour Chrome depuis le Play Store.');</script>
 <script type="module" src="app.js?v={VERSION}"></script>
 <script>
-if ('serviceWorker' in navigator) {{
-  navigator.serviceWorker.register('sw.js');
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {{ if (reloaded) return; reloaded = true; location.reload(); }});
-}}
+addEventListener('beforeinstallprompt', function(e){{ e.preventDefault(); window.__bip = e; if (window.__onBip) window.__onBip(); }});
+(function(){{
+  try {{ if (sessionStorage.getItem('maj')) {{ sessionStorage.removeItem('maj');
+    var t = document.createElement('div'); t.textContent = '✨ App mise à jour';
+    t.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#17262B;color:#fff;font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:14px;z-index:10000;pointer-events:none;transition:opacity .5s';
+    document.body.appendChild(t); setTimeout(function(){{ t.style.opacity = '0'; }}, 3000); setTimeout(function(){{ t.remove(); }}, 3600); }} }} catch (e) {{}}
+  if (!('serviceWorker' in navigator)) return;
+  var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false, last = Date.now();
+  ['pointerdown', 'keydown'].forEach(function(e){{ addEventListener(e, function(){{ last = Date.now(); }}, true); }});
+  navigator.serviceWorker.register('sw.js').then(function(reg){{
+    var chk = function(){{ reg.update().catch(function(){{}}); }};
+    setInterval(chk, 2 * 60000);
+    document.addEventListener('visibilitychange', function(){{ if (document.visibilityState === 'visible') chk(); }});
+    addEventListener('online', chk);
+  }});
+  // Nouvelle version en ligne : on recharge dès que personne n'utilise l'app (pas pendant une recette ou une saisie)
+  var tryReload = function(){{
+    if (reloaded) return;
+    var a = document.activeElement;
+    var busy = (window.__busy && window.__busy()) || Date.now() - last < 15000 || (a && /INPUT|TEXTAREA/.test(a.tagName));
+    if (busy && document.visibilityState === 'visible') {{ setTimeout(tryReload, 5000); return; }}
+    reloaded = true;
+    try {{ sessionStorage.setItem('maj', '1'); }} catch (e) {{}}
+    location.reload();
+  }};
+  navigator.serviceWorker.addEventListener('controllerchange', function(){{ if (hadCtrl) tryReload(); else hadCtrl = true; }});
+}})();
 </script>
 </body>
 </html>
@@ -205,7 +227,7 @@ icon(192, False).save(DIST + '/icons/icon-192.png')
 icon(512, False).save(DIST + '/icons/icon-512.png')
 icon(512, True).save(DIST + '/icons/maskable-512.png')
 
-files = ['./', 'index.html', 'app.js?v=' + VERSION, 'runtime.js', 'season.js', 'phone.js', 'sync.js', 'preact.module.js', 'fonts.css', 'manifest.webmanifest',
+files = ['./', 'index.html', 'app.js?v=' + VERSION, 'runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'preact.module.js', 'fonts.css', 'manifest.webmanifest',
          'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'] + ['fonts/' + f for f in sorted(os.listdir(DIST + '/fonts'))]
 sw = f'''const CACHE = 'maison-{VERSION}';
 const FILES = {json.dumps(files)};

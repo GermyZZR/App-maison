@@ -1,3 +1,4 @@
+import { kioskExtras } from './kiosk.js';
 /* Thèmes de saison et effets visuels */
 const HEART = 'M12 21s-8-4.9-8-11a4.4 4.4 0 0 1 8-2.6A4.4 4.4 0 0 1 20 10c0 6.1-8 11-8 11z';
 const LEAF = 'M12 2c4 3 7 7 7 11a7 7 0 0 1-6 6.9V22h-2v-2.1A7 7 0 0 1 5 13c0-4 3-8 7-11z';
@@ -146,7 +147,7 @@ export function seasonExtras(comp, v, phone) {
   let fx = st.seasonFx ? buildFx(key, phone) : null;
   try { document.documentElement.classList.toggle('lite', !!st.lite); } catch (e) {}
   if (fx && st.lite) fx = Object.assign({}, fx, { fxParts: fx.fxParts.filter((_, i) => i % 3 === 0), bursts: fx.bursts.slice(0, 2) });
-  return Object.assign({
+  return Object.assign(kioskExtras(comp, v), {
     fxOn: !!fx,
     fxBox: phone ? '--fall:110vh;--w:120vw' : '--fall:860px;--w:1400px',
     seasonName: SEASONS[key].name + (st.seasonPreview ? ' (aperçu)' : ''),

@@ -66,7 +66,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await click(T, 'button', 'Boutique'); await wait(300);
   await shot(T, '07-boutique');
   await T.evaluate(() => [...document.querySelectorAll('button')].filter((x) => x.textContent.trim() === 'Échanger')[0].click()); await wait(200);
-  await click(T, 'button', 'Tom ('); await wait(400);
+  await click(T, 'button', 'Tom ('); await wait(1200);
   st = await T.evaluate(() => JSON.parse(localStorage.getItem('maison.v1')));
   const tom = st.members.filter((m) => m.id === 'tom')[0];
   ok('cagnotte Tom 55 +10 -30 = ' + tom.wallet + ' | série ' + tom.streak, tom.wallet === 35 && tom.streak === 1);

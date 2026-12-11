@@ -261,6 +261,11 @@
     <div class="row" style="gap:6px"><sc-for list="{{goals}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
   </section>
   <section class="pc">
+    <h2>Partager l'app</h2>
+    <div class="row" style="gap:12px;align-items:center"><img src="{{shareQr}}" alt="QR code de l'app" width="110" height="110" style="border-radius:10px;background:#fff;flex-shrink:0;image-rendering:pixelated"><div class="mut" style="font-size:13px">Fais scanner ce code par un autre appareil, ou envoie le lien. Puis dans Chrome : ⋮ → « Ajouter à l'écran d'accueil ».</div></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button onClick="{{shareLink}}" class="btn btn-p">Partager le lien</button><sc-if value="{{canInstall}}" hint-placeholder-val="{{false}}"><button onClick="{{installHere}}" class="btn btn-s">Installer ici</button></sc-if></div>
+  </section>
+  <section class="pc">
     <h2>Synchronisation Dropbox</h2>
     <div class="mut">{{syncStatus}}</div>
     <sc-if value="{{syncNotConnected}}" hint-placeholder-val="{{true}}">
