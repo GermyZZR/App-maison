@@ -174,7 +174,7 @@ window.PhotoStore = PhotoStore;
 
 // ---------- Sauvegarde locale + passage au jour suivant ----------
 const STORE = 'maison.v1';
-const KEYS = ['cals', 'extEvents', 'famCode', 'pushOn', 'pushEndpoint', 'calWho', 'myRecipes', 'me', 'meAsked', 'aisles', 'freq', 'rewards', 'redeemed', 'remindSeen', 'seasonTheme', 'seasonFx', 'seasonPreview', 'lite', 'nightMode', 'camWake', 'members', 'tasks', 'events', 'plan', 'locked', 'checked', 'extra', 'done', 'added', 'palette', 'dark', 'veilleMenu', 'veilleDelay',
+const KEYS = ['cals', 'extEvents', 'famCode', 'pushOn', 'pushEndpoint', 'calWho', 'myRecipes', 'me', 'meAsked', 'aisles', 'freq', 'rewards', 'redeemed', 'remindSeen', 'seasonTheme', 'seasonFx', 'seasonPreview', 'lite', 'nightMode', 'camWake', 'ecoDelay', 'offDelay', 'members', 'tasks', 'events', 'plan', 'locked', 'checked', 'extra', 'done', 'added', 'palette', 'dark', 'veilleMenu', 'veilleDelay',
   'source', 'defisOn', 'goal', 'servings', 'hidden', 'fridge', 'saved', 'notes', 'status', 'photo', 'binsDone', 'maint', 'walks', 'bowls',
   'kibble', 'sounds', 'autoRead', 'genQuick', 'genVeg', 'genFridge', 'lastDay', 'lastWeek'];
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -219,17 +219,19 @@ function saveSoon(st) {
 // on le redemande à chaque retour et au moindre toucher. window.__wakeState sert au diagnostic (Réglages).
 let wakeSentinel = null;
 async function keepAwake() {
-  if (window.__isPhone) return;
+  if (window.__isPhone || window.__allowSleep) return;
   if (!('wakeLock' in navigator)) { window.__wakeState = 'non pris en charge'; return; }
   if (wakeSentinel && !wakeSentinel.released) return;
   if (document.visibilityState !== 'visible') return;
   try {
     wakeSentinel = await navigator.wakeLock.request('screen');
     window.__wakeState = 'actif';
-    wakeSentinel.addEventListener('release', () => { wakeSentinel = null; window.__wakeState = 'relâché'; setTimeout(keepAwake, 1000); });
+    const ws = wakeSentinel; ws.addEventListener('release', () => { if (wakeSentinel === ws) { wakeSentinel = null; window.__wakeState = 'relâché'; setTimeout(keepAwake, 1000); } });
   } catch (e) { wakeSentinel = null; window.__wakeState = 'refusé (' + (e && e.name || 'erreur') + ')'; }
 }
 setInterval(keepAwake, 30000);
+window.__keepAwake = keepAwake;
+window.__releaseWake = () => { const w = wakeSentinel; wakeSentinel = null; window.__wakeState = 'rendu à Android (veille)'; if (w) w.release().catch(() => {}); };
 addEventListener('pointerdown', () => { if (!wakeSentinel) keepAwake(); }, true);
 
 // ---------- Mise à l'échelle 1280×800 ----------

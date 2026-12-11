@@ -130,6 +130,8 @@ html.phone #stage{{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;heigh
 .fx .burst i{{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;animation:fxBurst 2.8s ease-out infinite}}
 @media (prefers-reduced-motion:reduce){{.fx{{display:none}}}}
 .fx{{contain:strict;pointer-events:none}}
+html.dormant #stage{{display:none !important}}
+html,body{{overscroll-behavior:none}}
 html.lite *,html.lite *::before,html.lite *::after{{box-shadow:none !important;text-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}}
 html.lite main > *,html.lite .popA,html.lite .sheet{{animation:none !important}}
 html.lite .fx .fly svg,html.lite .fx .bulb{{animation:none !important}}

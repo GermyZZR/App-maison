@@ -21,7 +21,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log('3 évènement semaine prochaine visible :', await p.evaluate(() => document.querySelector('main').innerText.includes('Vétérinaire')));
   await p.screenshot({ path: 'test/out/ag_next.png' });
   // swipe vers la droite -> semaine courante
-  await p.touchscreen.touchStart(800, 500); await p.touchscreen.touchMove(1000, 505); await p.touchscreen.touchEnd(); await wait(300);
+  await p.evaluate(() => {
+    const g = document.querySelector('[style*="pan-y"]');
+    const mk = (x, y) => new Touch({ identifier: 1, target: g, clientX: x, clientY: y });
+    g.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [mk(800, 500)], changedTouches: [mk(800, 500)] }));
+    const mv = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [mk(1000, 505)], changedTouches: [mk(1000, 505)] });
+    g.dispatchEvent(mv); window.__mvPrevented = mv.defaultPrevented;
+    g.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [mk(1000, 505)] }));
+  }); await wait(300);
+  console.log('glisser horizontal bloqué pour le navigateur :', await p.evaluate(() => window.__mvPrevented));
+  await p.screenshot({ path: 'test/out/ag_swipe.png' });
   console.log('4 après glisser :', await head(), '| Vétérinaire visible :', await p.evaluate(() => document.querySelector('main').innerText.includes('Vétérinaire')));
   // date picker -> 25/12/2026
   await p.evaluate(() => { const i = document.querySelector('input[type=date]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '2026-12-25'); i.dispatchEvent(new Event('input', { bubbles: true })); });

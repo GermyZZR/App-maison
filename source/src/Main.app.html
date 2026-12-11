@@ -444,7 +444,7 @@ main > *{animation:fadeUp .35s ease both}
       </button>
     </sc-for>
   </div>
-  <div ontouchstart="{{agTs}}" ontouchend="{{agTe}}" style="flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-height:0">
+  <div ontouchstart="{{agTs}}" ontouchmove="{{agTm}}" ontouchend="{{agTe}}" style="touch-action:pan-y;flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-height:0">
     <sc-for list="{{agendaDays}}" as="d" hint-placeholder-count="7">
       <div style="display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0">
         <button onClick="{{d.pickDay}}" aria-pressed="{{d.isSel}}" style="{{d.headStyle}}"><div style="font-size:13px;font-weight:600">{{d.d}}</div><div style="font-family:Outfit,sans-serif;font-size:22px;font-weight:600;line-height:1.1">{{d.n}}</div></button>
@@ -605,12 +605,23 @@ main > *{animation:fadeUp .35s ease both}
           <span style="font-size:14px;font-weight:600">Afficher le menu et le prochain rendez-vous</span>
           <button onClick="{{toggleMenu}}" aria-label="Afficher le menu et le prochain rendez-vous" aria-pressed="{{menuPressed}}" style="{{menuTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
         </div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}};margin-top:4px">ÉCONOMIE DE BATTERIE · {{batInfo}}</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="width:120px;font-size:14px;font-weight:600">Écran noir après</span>
+          <sc-for list="{{ecos}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+        </div>
+        <div style="font-size:13px;color:{{th.muted}}">Sans toucher l'écran, l'app passe en noir et se fige (animations, photos, synchro ralentie). Un toucher la réveille.</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="width:120px;font-size:14px;font-weight:600">Puis éteindre après</span>
+          <sc-for list="{{offs}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+        </div>
+        <div style="font-size:13px;color:{{th.muted}}">L'écran s'éteint vraiment (grosse économie), sauf pendant la charge. Il faudra le bouton pour le rallumer. Réglez la mise en veille d'Android au plus court (15 ou 30 s).</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="width:120px;font-size:14px;font-weight:600">Écran noir la nuit</span>
           <sc-for list="{{nights}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between">
-          <div><div style="font-size:14px;font-weight:600">Rallumer quand quelqu'un passe</div><div style="font-size:13px;color:{{th.muted}}">La caméra repère un mouvement la nuit. Rien n'est enregistré ni envoyé</div></div>
+          <div><div style="font-size:14px;font-weight:600">Rallumer quand quelqu'un passe</div><div style="font-size:13px;color:{{th.muted}}">Quand l'écran est noir, la caméra repère un passage (consomme un peu de batterie). Rien n'est enregistré ni envoyé</div></div>
           <button onClick="{{toggleCam}}" aria-label="Rallumer quand quelqu'un passe" aria-pressed="{{camPressed}}" style="{{camTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
         </div>
         <div style="font-size:13px;color:{{th.muted}}">Écran maintenu allumé par l'app : <b>{{wakeState}}</b></div>
@@ -1016,7 +1027,7 @@ main > *{animation:fadeUp .35s ease both}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'home', recipe: null, checked: {}, done: {}, extra: [], added: {}, draft: '', slide: 0, now: new Date(), palette: 'nuit', dark: false, newName: '', newColor: 4, newRole: 'Enfant', veilleMenu: true, veilleDelay: 5, source: 'local', defisOn: true, goal: 200, servings: 4, hidden: {}, extraEvents: [], addEvt: false, evtTitle: '', evtTime: '18:00', evtDay: 0, evtWho: 'all', cook: false, cookStep: 0, timerLeft: 0, timerBase: 0, timerRunning: false, timerDone: false, autoRead: true, speaking: false, listening: false, heard: '', voiceMsg: '', tasksOpen: false, newTask: '', newTaskWho: '', newTaskPts: 10, evtSel: null, evtEvery: false, resetArm: false, photoUrls: [], weather: null };
+    this.state = { tab: 'home', recipe: null, checked: {}, done: {}, extra: [], added: {}, draft: '', slide: 0, now: new Date(), palette: 'nuit', dark: false, newName: '', newColor: 4, newRole: 'Enfant', veilleMenu: true, veilleDelay: 5, ecoDelay: 10, offDelay: 15, source: 'local', defisOn: true, goal: 200, servings: 4, hidden: {}, extraEvents: [], addEvt: false, evtTitle: '', evtTime: '18:00', evtDay: 0, evtWho: 'all', cook: false, cookStep: 0, timerLeft: 0, timerBase: 0, timerRunning: false, timerDone: false, autoRead: true, speaking: false, listening: false, heard: '', voiceMsg: '', tasksOpen: false, newTask: '', newTaskWho: '', newTaskPts: 10, evtSel: null, evtEvery: false, resetArm: false, photoUrls: [], weather: null };
     const P = {
       tomato: ['#E5533D', '#F4A340', '#5E9B5E', '#FBE0D8'],
       cream: ['#F2D49B', '#C98B4A', '#5E9B5E', '#FBEFD9'],
@@ -1185,6 +1196,7 @@ class Component extends DCLogic {
       if (l <= 0) { this.setState({ timerLeft: 0, timerRunning: false, timerDone: true }); this.alarm(); } else this.setState({ timerLeft: l });
     }, 1000);
     this.timer = setInterval(() => {
+      if (window.__dormant) return; // écran noir : on ne redessine rien
       const s = { now: new Date() };
       if (this.state.tab === 'veille') s.slide = (this.state.slide + 1) % this.slideCount();
       this.setState(s);
@@ -2307,6 +2319,7 @@ class Component extends DCLogic {
         this.setState({ agWeek: Math.floor(wk / 7), agDay: (d.getDay() + 6) % 7 });
       },
       agTs: (e) => { const t = e.touches && e.touches[0]; this._agSw = t ? [t.clientX, t.clientY] : null; },
+      agTm: (e) => { const a = this._agSw, t = e.touches && e.touches[0]; if (a && t && Math.abs(t.clientX - a[0]) > Math.abs(t.clientY - a[1]) && e.cancelable) e.preventDefault(); },
       agTe: (e) => {
         const a = this._agSw, t = e.changedTouches && e.changedTouches[0]; this._agSw = null;
         if (!a || !t) return;

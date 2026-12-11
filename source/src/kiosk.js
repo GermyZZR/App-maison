@@ -1,10 +1,15 @@
-// Mode « tablette murale » : écran noir la nuit + réveil par la caméra quand quelqu'un passe.
+// Mode « tablette murale » : économie de batterie.
+//  - écran noir + app figée après X min sans toucher (veille éco) et la nuit
+//  - puis extinction réelle de l'écran par Android après Y min (sauf en charge)
+//  - réveil au toucher, par la caméra (option) ou à l'arrivée d'un rappel
 // Tout reste dans l'app : rien d'extérieur.
 import qrcode from './qrcode.js';
 const NIGHTS = [['', 'Désactivé'], ['22-6', '22 h → 6 h'], ['23-7', '23 h → 7 h'], ['0-6', 'Minuit → 6 h']];
 const AWAKE_MS = 3 * 60000;
+const ECOS = [[0, 'Jamais'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [20, '20 min']];
+const OFFS = [[0, 'Jamais'], [5, '5 min'], [15, '15 min'], [30, '30 min'], [60, '1 h']];
 
-let started = false, comp = null, overlay = null, clock = null, awakeUntil = 0;
+let started = false, comp = null, overlay = null, clock = null, batEl = null, awakeUntil = 0, darkSince = 0, lastRem = '', bat = null;
 let cam = null, video = null, canvas = null, ctx = null, prev = null, camTimer = null;
 
 function nightNow(mode, d) {
@@ -14,7 +19,12 @@ function nightNow(mode, d) {
   return a > b ? (h >= a || h < b) : (h >= a && h < b);
 }
 
-function wake() { awakeUntil = Date.now() + AWAKE_MS; if (comp) comp.lastAct = Date.now(); tick(); }
+function wake() {
+  awakeUntil = Date.now() + AWAKE_MS; if (comp) comp.lastAct = Date.now();
+  if (window.__allowSleep) { window.__allowSleep = false; if (window.__keepAwake) window.__keepAwake(); }
+  tick();
+}
+const charging = () => !!(bat && bat.charging);
 
 function makeOverlay() {
   overlay = document.createElement('div');
@@ -25,7 +35,9 @@ function makeOverlay() {
   const hint = document.createElement('div');
   hint.textContent = 'Touchez l’écran pour afficher l’app';
   hint.style.cssText = 'font:500 16px Inter,sans-serif;color:#222;margin-top:10px';
-  overlay.append(clock, hint);
+  batEl = document.createElement('div');
+  batEl.style.cssText = 'font:500 14px Inter,sans-serif;color:#262626;margin-top:18px';
+  overlay.append(clock, hint, batEl);
   overlay.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); wake(); }, true);
   document.body.appendChild(overlay);
 }
@@ -34,7 +46,7 @@ function makeOverlay() {
 async function camStart() {
   if (cam || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
   try {
-    cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 160, height: 120, frameRate: 5 }, audio: false });
+    cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 160, height: 120, frameRate: { ideal: 3, max: 5 } }, audio: false });
   } catch (e) { cam = null; return; }
   video = document.createElement('video');
   video.muted = true; video.playsInline = true; video.srcObject = cam;
@@ -42,7 +54,7 @@ async function camStart() {
   canvas = document.createElement('canvas'); canvas.width = 32; canvas.height = 24;
   ctx = canvas.getContext('2d', { willReadFrequently: true });
   prev = null;
-  camTimer = setInterval(sniff, 600);
+  camTimer = setInterval(sniff, 800);
 }
 function camStop() {
   clearInterval(camTimer); camTimer = null; prev = null;
@@ -66,21 +78,45 @@ function sniff() {
 function tick() {
   if (!comp || !overlay) return;
   const st = comp.state;
-  const now = new Date();
+  const now = new Date(), t = Date.now();
+  const busy = window.__busy && window.__busy();
   if (comp.lastAct) awakeUntil = Math.max(awakeUntil, comp.lastAct + AWAKE_MS);
-  const dark = !window.__isPhone && nightNow(st.nightMode, now) && Date.now() > awakeUntil;
+  // nouveau rappel (rendez-vous, poubelles) : on réveille l'écran
+  const rk = st.reminder ? st.reminder.key : '';
+  if (rk && rk !== lastRem) { lastRem = rk; if (darkSince) { wake(); return; } }
+  if (!rk) lastRem = '';
+  const night = nightNow(st.nightMode, now) && t > awakeUntil;
+  const eco = st.ecoDelay > 0 && t - (comp.lastAct || 0) > st.ecoDelay * 60000;
+  const dark = !window.__isPhone && !busy && (night || eco);
+  if (dark && !darkSince) darkSince = t;
+  if (!dark) darkSince = 0;
+  window.__dormant = dark;
   overlay.style.display = dark ? 'flex' : 'none';
-  if (dark) clock.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  document.documentElement.classList.toggle('dormant', dark);
+  if (dark) {
+    clock.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    batEl.textContent = bat ? 'Batterie ' + Math.round(bat.level * 100) + ' %' + (bat.charging ? ' · en charge' : '') : '';
+    // extinction réelle par Android (le verrou « écran allumé » est rendu), sauf en charge
+    const off = st.offDelay > 0 && t - darkSince > st.offDelay * 60000 && !charging();
+    if (off && !window.__allowSleep) { window.__allowSleep = true; if (window.__releaseWake) window.__releaseWake(); }
+  }
   const wantCam = dark && st.camWake && document.visibilityState === 'visible';
   if (wantCam && !cam) camStart(); else if (!wantCam && cam) camStop();
 }
 
 function start(c) {
   started = true; comp = c;
+  if (!c.lastAct) c.lastAct = Date.now();
   window.__onBip = () => c.setState({});
   makeOverlay();
-  setInterval(tick, 5000);
-  document.addEventListener('visibilitychange', tick);
+  setInterval(tick, 15000);
+  // la tablette rallumée au bouton : on repart de l'app éveillée
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (window.__allowSleep || darkSince)) wake(); else tick(); });
+  if (navigator.getBattery) navigator.getBattery().then((b) => {
+    bat = b;
+    const upd = () => { const low = !b.charging && b.level < 0.3; if (low !== !!window.__lowBat) { window.__lowBat = low; c.setState({}); } tick(); };
+    b.addEventListener('levelchange', upd); b.addEventListener('chargingchange', upd); upd();
+  }).catch(() => {});
   // l'app ne se recharge pas pour une mise à jour pendant qu'on cuisine ou qu'on saisit quelque chose
   window.__kiosk = { sleep() { awakeUntil = 0; comp.lastAct = 0; tick(); }, cam: () => !!cam };
   window.__busy = () => { const s = comp.state; return !!(s.cook || s.timerRunning || s.addEvt || s.genOpen); };
@@ -109,6 +145,9 @@ export function kioskExtras(c, v) {
   const url = shareUrl();
   const say = (t) => (c.toastMsg ? c.toastMsg(t) : c.setState({ toast: t }));
   return {
+    ecos: ECOS.map(([k, l]) => ({ label: l, pick: () => c.setState({ ecoDelay: k }), style: chip((st.ecoDelay || 0) === k) })),
+    offs: OFFS.map(([k, l]) => ({ label: l, pick: () => c.setState({ offDelay: k }), style: chip((st.offDelay || 0) === k) })),
+    batInfo: bat ? Math.round(bat.level * 100) + ' %' + (bat.charging ? ' · en charge' : ' · sur batterie') + (window.__lowBat ? ' · mode léger automatique' : '') : 'inconnue',
     wakeState: window.__isPhone ? 'non (téléphone)' : (window.__wakeState || 'en attente'),
     shareQr: qrImg(url),
     shareHasKey: url.indexOf('dbkey=') > 0,

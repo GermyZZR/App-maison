@@ -145,8 +145,8 @@ export function seasonExtras(comp, v, phone) {
   const track = (on) => 'width:56px;height:32px;border-radius:16px;border:0;padding:3px;display:flex;flex-shrink:0;' + (on ? 'background:' + th.accent + ';justify-content:flex-end' : 'background:#8A979A;justify-content:flex-start');
   const chip = (on) => 'height:36px;padding:0 12px;border-radius:12px;font-weight:600;font-size:13px;border:0;' + (on ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text);
   let fx = st.seasonFx ? buildFx(key, phone) : null;
-  try { document.documentElement.classList.toggle('lite', !!st.lite); } catch (e) {}
-  if (fx && st.lite) fx = Object.assign({}, fx, { fxParts: fx.fxParts.filter((_, i) => i % 3 === 0), bursts: fx.bursts.slice(0, 2) });
+  try { document.documentElement.classList.toggle('lite', !!(st.lite || window.__lowBat)); } catch (e) {}
+  if (fx && (st.lite || window.__lowBat)) fx = Object.assign({}, fx, { fxParts: fx.fxParts.filter((_, i) => i % 3 === 0), bursts: fx.bursts.slice(0, 2) });
   return Object.assign(kioskExtras(comp, v), {
     fxOn: !!fx,
     fxBox: phone ? '--fall:110vh;--w:120vw' : '--fall:860px;--w:1400px',

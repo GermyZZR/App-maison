@@ -259,7 +259,8 @@ export function createSync(comp, schedule) {
         const guard = setTimeout(() => { if (firstDone) { const f = firstDone; firstDone = null; f(); } }, 6000);
         cycle().then(() => clearTimeout(guard));
       } else onFirst();
-      setInterval(() => { if (connected() && document.visibilityState === 'visible') cycle(); }, 20000);
+      let slow = 0;
+      setInterval(() => { if (window.__dormant && (++slow % 6)) return; if (connected() && document.visibilityState === 'visible') cycle(); }, 20000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cycle(); });
       window.addEventListener('online', () => cycle());
     },
