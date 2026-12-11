@@ -112,6 +112,10 @@ html.phone #stage{{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;heigh
 .fx .burst{{position:absolute;width:0;height:0}}
 .fx .burst i{{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;animation:fxBurst 2.8s ease-out infinite}}
 @media (prefers-reduced-motion:reduce){{.fx{{display:none}}}}
+.fx{{contain:strict;pointer-events:none}}
+html.lite *,html.lite *::before,html.lite *::after{{box-shadow:none !important;text-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}}
+html.lite main > *,html.lite .popA,html.lite .sheet{{animation:none !important}}
+html.lite .fx .fly svg,html.lite .fx .bulb{{animation:none !important}}
 {css}
 </style>
 </head>
@@ -152,7 +156,7 @@ open(DIST + '/index.html', 'w', encoding='utf-8').write(index)
 
 manifest = {
     'name': 'Maison', 'short_name': 'Maison', 'lang': 'fr', 'start_url': './', 'scope': './',
-    'display': 'fullscreen', 'orientation': 'any', 'background_color': '#17262B', 'theme_color': '#17262B',
+    'id': './', 'display': 'standalone', 'display_override': ['fullscreen', 'standalone'], 'background_color': '#17262B', 'theme_color': '#17262B',
     'icons': [
         {'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
         {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
