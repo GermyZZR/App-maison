@@ -136,8 +136,9 @@ export function healthExtras(c, v) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { lockAll(); } });
   }
   const st = c.state, th = v.th;
-  const members = st.members || [];
-  if (!members.length) return { hMembers: [], hHasMember: false };
+  // sans membres enregistrés, un carnet « Moi » propre à l'appareil… mais synchronisé comme les autres
+  const real = (st.members || []).filter((m) => m && m.id && m.name);
+  const members = real.length ? real : [{ id: '_moi', name: 'Moi' }];
   const sel = members.some((m) => m.id === st.hWho) ? st.hWho : (members.some((m) => m.id === st.me) ? st.me : members[0].id);
   const mem = members.find((m) => m.id === sel);
   const locked = isLocked(sel) && !open[sel];
@@ -147,7 +148,7 @@ export function healthExtras(c, v) {
   const touch = () => { lastUse = Date.now(); };
 
   const out = {
-    hHasMember: true,
+    hHasMember: true, hNoMembers: !real.length,
     hMembers: members.map((m) => ({ label: m.name, lock: isLocked(m.id) && !open[m.id], pick: () => { pinBuf = ''; pinErr = ''; c.setState({ hWho: m.id, hForm: '' }); }, style: chip(m.id === sel) })),
     hName: mem.name, hLocked: locked, hOpen: !locked, hHasPin: isLocked(sel) || !!keys[sel],
     hPinDots: [0, 1, 2, 3].map((i) => ({ style: 'width:18px;height:18px;border-radius:50%;' + (i < pinBuf.length ? 'background:' + th.primary : 'border:2px solid ' + th.muted) })),
