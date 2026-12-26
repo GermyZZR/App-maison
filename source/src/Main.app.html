@@ -181,13 +181,17 @@ main > *{animation:fadeUp .35s ease both}
 <sc-if value="{{isRepas}}" hint-placeholder-val="{{false}}">
   <div style="display:flex;justify-content:space-between;align-items:flex-end">
     <div>
-      <div style="font-size:15px;color:{{th.muted}};font-weight:500">{{weekLabel}} · le cadenas garde un repas</div>
-      <h1 style="font-family:Outfit,sans-serif;font-size:40px;margin:4px 0 0;font-weight:600;letter-spacing:-0.5px">Menus de la semaine</h1>
+      <div style="font-size:15px;color:{{th.muted}};font-weight:500">{{mwRel}}</div>
+      <h1 style="font-family:Outfit,sans-serif;font-size:40px;margin:4px 0 0;font-weight:600;letter-spacing:-0.5px">Menus</h1>
     </div>
-    <div style="display:flex;gap:12px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <button onClick="{{mwPrev}}" aria-label="Semaine précédente" style="{{mwPrevStyle}}">‹</button>
+      <div style="min-width:150px;text-align:center;font-weight:600;font-size:15px">{{mwLabel}}</div>
+      <button onClick="{{mwNext}}" aria-label="Semaine suivante" style="{{mwNextStyle}}">›</button>
+      <button onClick="{{clearWeek}}" style="height:52px;padding:0 14px;border:0;border-radius:16px;background:{{th.card}};color:{{th.text}};font-weight:600">{{clearLabel}}</button>
       <button onClick="{{openLibrary}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.card}};color:{{th.text}};font-weight:600">Recettes</button>
-      <button onClick="{{openGen}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.accent}};color:#17262C;font-weight:700;display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></svg>Menus automatiques</button>
-      <button onClick="{{weekCourses}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">Courses de la semaine</button>
+      <button onClick="{{openGen}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.accent}};color:#17262C;font-weight:700;display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></svg>Menus auto</button>
+      <button onClick="{{weekCourses}}" style="height:52px;padding:0 18px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">Ajouter aux courses</button>
     </div>
   </div>
   <div style="flex:1;display:flex;gap:12px;min-height:0">
@@ -807,7 +811,7 @@ main > *{animation:fadeUp .35s ease both}
         <span style="background:{{th.soft}};border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600">{{servings}} personnes</span>
         <span style="background:{{th.soft}};border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600">Facile</span>
       </div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{editRecipe}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Modifier la recette</button></sc-if><sc-if value="{{hasSlot}}" hint-placeholder-val="{{false}}"><button onClick="{{changeMeal}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Changer ce repas</button></sc-if></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{editRecipe}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Modifier la recette</button></sc-if><sc-if value="{{hasSlot}}" hint-placeholder-val="{{false}}"><button onClick="{{changeMeal}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Changer ce repas</button><button onClick="{{removeMeal}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:#C0463D;font-weight:600">Retirer du menu</button></sc-if></div>
       <div style="display:flex;gap:10px;margin-top:14px"><button onClick="{{openCook}}" style="flex:1;height:56px;border:0;border-radius:16px;background:{{th.accent}};color:#17262C;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Lancer le mode cuisine</button><button onClick="{{listenRecipe}}" aria-label="{{listenRecipeLabel}}" style="{{listenRecipeStyle}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
     </div>
     <div>
@@ -1533,6 +1537,22 @@ class Component extends DCLogic {
     }).filter((x) => x.hits.length).sort((a, b) => b.hits.length - a.hits.length).map((x) => Object.assign({}, x.m, { hits: x.hits }));
   }
   todayIdx() { return (new Date().getDay() + 6) % 7; }
+  // Menus de plusieurs semaines : la semaine en cours reste dans plan/locked, les suivantes dans plans[lundi]
+  mWk() { return this.state.tab === 'repas' ? (this.state.mealWeek || 0) : 0; }
+  mKey(off) { return this.iso(this.weekMonday(off)); }
+  getP(off) {
+    if (off == null) off = this.mWk();
+    if (!off) return { plan: this.state.plan || {}, locked: this.state.locked || {} };
+    const w = (this.state.plans || {})[this.mKey(off)];
+    return { plan: (w && w.plan) || {}, locked: (w && w.locked) || {} };
+  }
+  putP(plan, locked, extra, off) {
+    if (off == null) off = this.mWk();
+    const patch = Object.assign({}, extra || {});
+    if (!off) { patch.plan = plan; patch.locked = locked; }
+    else patch.plans = Object.assign({}, this.state.plans || {}, { [this.mKey(off)]: { plan, locked } });
+    this.setState(patch);
+  }
   setTonight(id) {
     const k = this.todayIdx() + 's';
     this.setState({ plan: Object.assign({}, this.state.plan, { [k]: id }), locked: Object.assign({}, this.state.locked, { [k]: true }) });
@@ -1541,11 +1561,12 @@ class Component extends DCLogic {
   }
   generateWeek() {
     const st = this.state;
-    const plan = Object.assign({}, st.plan);
+    const P = this.getP();
+    const plan = Object.assign({}, P.plan);
     const all = Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none);
     const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
     const used = {};
-    Object.keys(st.locked).forEach((k) => { if (st.locked[k]) used[plan[k]] = true; });
+    Object.keys(P.locked).forEach((k) => { if (P.locked[k]) used[plan[k]] = true; });
     const pick = (ok) => {
       const free = shuffle(all).filter((m) => !used[m.id]);
       const m = free.filter(ok)[0] || free[0] || all[0];
@@ -1553,10 +1574,10 @@ class Component extends DCLogic {
       return m.id;
     };
     const free = [];
-    for (let i = 0; i < 7; i++) ['m', 's'].forEach((t) => { if (!st.locked[i + t]) free.push(i + t); });
+    for (let i = 0; i < 7; i++) ['m', 's'].forEach((t) => { if (!P.locked[i + t]) free.push(i + t); });
     const weekday = (k) => parseInt(k, 10) < 5;
     const fits = (k) => (m) => !st.genQuick || !weekday(k) || m.quick;
-    if (st.genFridge) {
+    if (st.genFridge && !this.mWk()) {
       const k = this.todayIdx() + 's';
       const best = this.antiGaspi().filter((m) => !used[m.id])[0];
       if (best && free.indexOf(k) >= 0) { plan[k] = best.id; used[best.id] = true; free.splice(free.indexOf(k), 1); }
@@ -1573,8 +1594,8 @@ class Component extends DCLogic {
         vegCount++;
       }
     }
-    const n = Object.keys(st.locked).filter((k) => st.locked[k]).length;
-    this.setState({ plan, gen: st.gen + 1, genOpen: false });
+    const n = Object.keys(P.locked).filter((k) => P.locked[k]).length;
+    this.putP(plan, P.locked, { gen: st.gen + 1, genOpen: false });
     this.chime('success');
     this.toastMsg(n ? 'Semaine générée, ' + n + ' repas conservé' + (n > 1 ? 's' : '') : 'Nouvelle semaine générée !');
   }
@@ -1583,8 +1604,9 @@ class Component extends DCLogic {
     const ids = {};
     st.extra.forEach((x) => { ids[x.id] = true; });
     const add = [];
-    Object.keys(st.plan).forEach((k) => {
-      const r = this.mealOf(st.plan[k]);
+    const P = this.getP();
+    Object.keys(P.plan).forEach((k) => {
+      const r = this.mealOf(P.plan[k]);
       if (r.none) return;
       this.ingOf(r).forEach((x, i) => { const id = 'r-' + r.id + '-' + i; if (!ids[id]) { ids[id] = true; add.push({ id, label: x, qty: '', cat: this.classify(x), tag: r.t }); } });
     });
@@ -1806,11 +1828,10 @@ class Component extends DCLogic {
     const list = (this.state.myRecipes || []).filter((x) => x.id !== e.id).concat([rec]);
     const patch = { myRecipes: list, editR: null };
     if (this.state.pickSlot && e.isNew) {
-      patch.plan = Object.assign({}, this.state.plan, { [this.state.pickSlot]: e.id });
-      patch.locked = Object.assign({}, this.state.locked, { [this.state.pickSlot]: true });
+      const P = this.getP(), k = this.state.pickSlot;
       patch.pickSlot = null;
-    }
-    this.setState(patch);
+      this.putP(Object.assign({}, P.plan, { [k]: e.id }), Object.assign({}, P.locked, { [k]: true }), patch);
+    } else this.setState(patch);
     this.chime('success');
     this.toastMsg(e.isNew ? 'Nouvelle recette : ' + t : 'Recette enregistrée');
   }
@@ -1823,7 +1844,8 @@ class Component extends DCLogic {
   pickRecipe(id) {
     const slot = this.state.pickSlot;
     if (!slot) { this.setState({ pickOpen: false, recipe: id, slot: null }); return; }
-    this.setState({ plan: Object.assign({}, this.state.plan, { [slot]: id }), locked: Object.assign({}, this.state.locked, { [slot]: true }), pickOpen: false, pickSlot: null, recipe: id, slot });
+    const P = this.getP();
+    this.putP(Object.assign({}, P.plan, { [slot]: id }), Object.assign({}, P.locked, { [slot]: true }), { pickOpen: false, pickSlot: null, recipe: id, slot });
     this.chime('tick');
     this.toastMsg('Menu modifié : ' + this.mealOf(id).t);
   }
@@ -2126,7 +2148,7 @@ class Component extends DCLogic {
       fetch(this.api('/push'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'notify', code: this.state.famCode, title, body, tag, exceptEndpoint: this.state.pushEndpoint || '' }) }).catch(() => {});
     } catch (e) {}
   }
-  go(tab) { this.setState(tab === 'agenda' && this.state.tab !== 'agenda' ? { tab, recipe: null, agWeek: 0, agDay: null } : { tab, recipe: null }); }
+  go(tab) { const p = { tab, recipe: null }; if (tab !== this.state.tab) { if (tab === 'agenda') { p.agWeek = 0; p.agDay = null; } if (tab === 'repas') p.mealWeek = 0; } this.setState(p); }
   addItem(label) {
     const l = (label || '').trim();
     if (!l) return;
@@ -2174,15 +2196,20 @@ class Component extends DCLogic {
 
     const genCls = st.gen % 2 ? 'popA' : 'popB';
     const lockStyle = (on) => 'position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:12px;border:0;padding:0;display:flex;align-items:center;justify-content:center;' + (on ? 'background:' + th.primary + ';color:#fff' : 'background:rgba(255,255,255,0.8);color:#17262C;opacity:0.75');
+    const mOff = st.tab === 'repas' ? (st.mealWeek || 0) : 0;
+    const MP = this.getP(mOff);
+    const mMon = this.weekMonday(mOff);
+    const mWd = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(mMon.getFullYear(), mMon.getMonth(), mMon.getDate() + i));
+    const MSH = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     const days = this.days.map((d, i) => {
-      const mi = this.mealOf(st.plan[i + 'm']);
-      const so = this.mealOf(st.plan[i + 's']);
-      const lm = !!st.locked[i + 'm'];
-      const ls = !!st.locked[i + 's'];
-      const lock = (k) => () => this.setState({ locked: Object.assign({}, this.state.locked, { [k]: !this.state.locked[k] }) });
+      const mi = this.mealOf(MP.plan[i + 'm']);
+      const so = this.mealOf(MP.plan[i + 's']);
+      const lm = !!MP.locked[i + 'm'];
+      const ls = !!MP.locked[i + 's'];
+      const lock = (k) => () => { const P = this.getP(mOff); this.putP(P.plan, Object.assign({}, P.locked, { [k]: !P.locked[k] }), null, mOff); };
       return {
-        d: d.d, n: d.n, midi: mi, soir: so, cls: genCls,
-        headStyle: 'height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;' + (i === todayIdx ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.card + ';color:' + th.text),
+        d: d.d, n: String(mWd[i].getDate()), midi: mi, soir: so, cls: genCls, isToday: mOff === 0 && i === todayIdx,
+        headStyle: 'height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;' + (mOff === 0 && i === todayIdx ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.card + ';color:' + th.text),
         openMidi: () => (mi.none ? this.setState({ pickOpen: true, pickSlot: i + 'm', pickQ: '' }) : this.setState({ recipe: mi.id, slot: i + 'm' })), openSoir: () => (so.none ? this.setState({ pickOpen: true, pickSlot: i + 's', pickQ: '' }) : this.setState({ recipe: so.id, slot: i + 's' })),
         lockMidi: lock(i + 'm'), lockSoir: lock(i + 's'), lockMidiStyle: lockStyle(lm), lockSoirStyle: lockStyle(ls),
         lockMidiLabel: (lm ? 'Déverrouiller ' : 'Garder ') + mi.t, lockSoirLabel: (ls ? 'Déverrouiller ' : 'Garder ') + so.t,
@@ -2540,6 +2567,27 @@ class Component extends DCLogic {
       shownCats: cats.filter((c) => c.items.length), noShownCats: !cats.some((c) => c.items.length),
       openLibrary: () => this.setState({ pickOpen: true, pickSlot: null, pickQ: '' }),
       changeMeal: () => this.setState({ pickOpen: true, pickSlot: this.state.slot, pickQ: '', recipe: null }),
+      removeMeal: () => {
+        const k = this.state.slot; if (!k) return;
+        const P = this.getP(); const plan = Object.assign({}, P.plan), locked = Object.assign({}, P.locked);
+        delete plan[k]; delete locked[k];
+        this.putP(plan, locked, { recipe: null, slot: null });
+        this.chime('tick'); this.toastMsg('Repas retiré du menu');
+      },
+      mwRel: mOff === 0 ? 'Cette semaine' : mOff === 1 ? 'Semaine prochaine' : 'Dans ' + mOff + ' semaines',
+      mwLabel: mWd[0].getDate() + ' ' + MSH[mWd[0].getMonth()] + ' → ' + mWd[6].getDate() + ' ' + MSH[mWd[6].getMonth()],
+      mwCanPrev: mOff > 0, mwCanNext: mOff < 8,
+      mwPrev: () => this.setState({ mealWeek: Math.max(0, (this.state.mealWeek || 0) - 1) }),
+      mwNext: () => this.setState({ mealWeek: Math.min(8, (this.state.mealWeek || 0) + 1) }),
+      mwPrevStyle: 'width:52px;height:52px;border:0;border-radius:16px;background:' + th.card + ';color:' + th.text + ';font-size:24px;font-weight:700;' + (mOff > 0 ? '' : 'opacity:.35'),
+      mwNextStyle: 'width:52px;height:52px;border:0;border-radius:16px;background:' + th.card + ';color:' + th.text + ';font-size:24px;font-weight:700;' + (mOff < 8 ? '' : 'opacity:.35'),
+      mwEmpty: !Object.keys(MP.plan).some((k) => MP.plan[k] && MP.plan[k] !== 'none'),
+      clearWeek: () => {
+        const t = Date.now();
+        if (!this.state.clearAsk || t - this.state.clearAsk > 4000) { this.setState({ clearAsk: t }); this.toastMsg('Touchez encore « Vider » pour effacer les menus de cette semaine'); return; }
+        this.putP({}, {}, { clearAsk: 0 }); this.chime('tick'); this.toastMsg('Semaine vidée');
+      },
+      clearLabel: st.clearAsk && Date.now() - st.clearAsk < 4000 ? 'Confirmer ?' : 'Vider',
       hasSlot: !!st.slot, editRecipe: () => this.openEditor(this.state.recipe), canEdit: !!(r && !r.none),
       pickOpen: st.pickOpen, closePick: () => this.setState({ pickOpen: false, pickSlot: null }),
       pickQ: st.pickQ, onPickQ: (e) => this.setState({ pickQ: e.target.value }), pickList, noPick: !pickList.length,

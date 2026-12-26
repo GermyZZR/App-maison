@@ -4,7 +4,7 @@
    - valeurs simples : la plus récente gagne.
    Les photos des plats sont envoyées à part dans /App Maison/photos/. */
 const ARR = ['members', 'tasks', 'events', 'extra', 'fridge', 'notes', 'maint', 'myRecipes', 'rewards', 'redeemed', 'cals', 'extEvents'];
-const MAP = ['plan', 'locked', 'checked', 'done', 'added', 'status', 'binsDone', 'walks', 'bowls', 'freq', 'health'];
+const MAP = ['plan', 'locked', 'checked', 'done', 'added', 'status', 'binsDone', 'walks', 'bowls', 'freq', 'health', 'plans'];
 const SCAL = ['kibble', 'goal', 'servings', 'defisOn', 'lastDay', 'lastWeek', 'saved', 'aisles', 'famCode'];
 export const SYNC_KEYS = ARR.concat(MAP, SCAL);
 const DIR = '/App Maison';

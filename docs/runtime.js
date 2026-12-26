@@ -174,7 +174,7 @@ window.PhotoStore = PhotoStore;
 
 // ---------- Sauvegarde locale + passage au jour suivant ----------
 const STORE = 'maison.v1';
-const KEYS = ['cals', 'extEvents', 'famCode', 'pushOn', 'pushEndpoint', 'calWho', 'myRecipes', 'me', 'meAsked', 'aisles', 'freq', 'rewards', 'redeemed', 'remindSeen', 'seasonTheme', 'seasonFx', 'seasonPreview', 'lite', 'nightMode', 'camWake', 'ecoDelay', 'offDelay', 'health', 'members', 'tasks', 'events', 'plan', 'locked', 'checked', 'extra', 'done', 'added', 'palette', 'dark', 'veilleMenu', 'veilleDelay',
+const KEYS = ['cals', 'extEvents', 'famCode', 'pushOn', 'pushEndpoint', 'calWho', 'myRecipes', 'me', 'meAsked', 'aisles', 'freq', 'rewards', 'redeemed', 'remindSeen', 'seasonTheme', 'seasonFx', 'seasonPreview', 'lite', 'nightMode', 'camWake', 'ecoDelay', 'offDelay', 'health', 'plans', 'members', 'tasks', 'events', 'plan', 'locked', 'checked', 'extra', 'done', 'added', 'palette', 'dark', 'veilleMenu', 'veilleDelay',
   'source', 'defisOn', 'goal', 'servings', 'hidden', 'fridge', 'saved', 'notes', 'status', 'photo', 'binsDone', 'maint', 'walks', 'bowls',
   'kibble', 'sounds', 'autoRead', 'genQuick', 'genVeg', 'genFridge', 'lastDay', 'lastWeek'];
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -197,6 +197,13 @@ function rollover(st) {
   st.maint = (st.maint || []).map((m) => Object.assign({}, m, { ago: m.ago + days }));
   st.kibble = Math.max(0, (st.kibble || 0) - days);
   st.events = (st.events || []).filter((e) => e.every || !e.date || e.date >= week);
+  if (newWeek && st.plans) {
+    // la semaine prévue à l'avance devient la semaine en cours ; les semaines passées sont oubliées
+    const w = st.plans[week];
+    if (w) { st.plan = Object.assign({}, w.plan || {}); st.locked = Object.assign({}, w.locked || {}); }
+    const keep = {}; Object.keys(st.plans).forEach((k) => { if (k > week) keep[k] = st.plans[k]; });
+    st.plans = keep;
+  }
   st.lastDay = today;
   st.lastWeek = week;
   return true;
