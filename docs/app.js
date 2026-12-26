@@ -485,18 +485,18 @@ class Component extends DCLogic {
   }
   weekCourses() {
     const st = this.state;
-    const ids = {};
-    st.extra.forEach((x) => { ids[x.id] = true; });
-    const add = [];
+    const add = [], ids = {};
     const P = this.getP();
-    Object.keys(P.plan).forEach((k) => {
+    Object.keys(P.plan).sort().forEach((k) => {
       const r = this.mealOf(P.plan[k]);
-      if (r.none) return;
-      this.ingOf(r).forEach((x, i) => { const id = 'r-' + r.id + '-' + i; if (!ids[id]) { ids[id] = true; add.push({ id, label: x, qty: '', cat: this.classify(x), tag: r.t }); } });
+      if (r.none || ids[r.id]) return;
+      ids[r.id] = 1;
+      this.ingOf(r).forEach((x, i) => add.push({ id: 'r-' + r.id + '-' + i, label: x, qty: '', cat: this.classify(x), tag: r.t }));
     });
-    this.setState({ extra: st.extra.concat(add), tab: 'courses', recipe: null });
+    const res = this.mergeIng(st.extra, add);
+    this.setState({ extra: res.extra, tab: 'courses', recipe: null });
     this.chime('success');
-    this.toastMsg(add.length ? add.length + ' ingrédients ajoutés aux courses' : 'Tout est déjà dans la liste');
+    this.toastMsg(res.added || res.merged ? res.added + ' ingrédient' + (res.added > 1 ? 's' : '') + ' ajouté' + (res.added > 1 ? 's' : '') + (res.merged ? ', ' + res.merged + ' regroupé' + (res.merged > 1 ? 's' : '') : '') : 'Tout est déjà dans la liste');
   }
   useFood(f) {
     const urgent = f.days <= 2;
@@ -647,6 +647,52 @@ class Component extends DCLogic {
       return String(x).replace('.', ',') + sp;
     });
   }
+  // ——— Regroupement des ingrédients identiques dans la liste de courses ———
+  parseIng(label) {
+    const UNITS = 'kg|g|mg|l|cl|ml|dl|c\\. à s\\.|c\\. à c\\.|cuillères? à soupe|cuillères? à café|pincées?|boîtes?|sachets?|gousses?|tranches?|pots?|bottes?|bouquets?|branches?|pavés?|filets?|feuilles?|morceaux?|têtes?|briques?|bocaux|bocal|paquets?|barquettes?|verres?';
+    const m = String(label).trim().match(new RegExp('^(\\d+(?:[.,]\\d+)?|½|¼|¾)\\s*(' + UNITS + ')?\\.?\\s+(?:de\\s+|d’|d\')?(.+)$', 'i'));
+    const norm = (t) => t.toLowerCase().replace(/\(.*?\)/g, '').replace(/[’']/g, ' ').split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(s|x)$/, '') : w)).join(' ').trim();
+    if (!m) return { key: norm(label) + '|-', fam: '-', v: 0, name: String(label).trim() };
+    const v = m[1] === '½' ? 0.5 : m[1] === '¼' ? 0.25 : m[1] === '¾' ? 0.75 : parseFloat(m[1].replace(',', '.'));
+    const u = (m[2] || '').toLowerCase().replace(/\.$/, '');
+    let fam = 'n', mul = 1;
+    if (u === 'kg') { fam = 'g'; mul = 1000; } else if (u === 'g') fam = 'g'; else if (u === 'mg') { fam = 'g'; mul = 0.001; }
+    else if (u === 'l') { fam = 'ml'; mul = 1000; } else if (u === 'cl') { fam = 'ml'; mul = 10; } else if (u === 'dl') { fam = 'ml'; mul = 100; } else if (u === 'ml') fam = 'ml';
+    else if (u) fam = 'u:' + u.replace(/(s|x)$/, '').replace(/cuillère à soupe/, 'c. à s').replace(/cuillère à café/, 'c. à c');
+    return { key: norm(m[3]) + '|' + fam, fam, v: v * mul, unit: m[2] || '', name: m[3].trim() };
+  }
+  fmtIng(p) {
+    const n = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+    const de = /^[aeiouyhéèêàâîôœ]/i.test(p.name) ? ' d’' : ' de ';
+    if (p.fam === '-') return p.name;
+    if (p.fam === 'g') return (p.v >= 1000 ? n(p.v / 1000) + ' kg' : n(Math.round(p.v)) + ' g') + de + p.name;
+    if (p.fam === 'ml') return (p.v >= 1000 ? n(p.v / 1000) + ' L' : p.v % 10 === 0 ? n(p.v / 10) + ' cl' : n(p.v) + ' ml') + de + p.name;
+    if (p.fam === 'n') return n(p.v) + ' ' + p.name;
+    let u = p.unit; if (p.v > 1 && !/[sx]$/.test(u) && !/^c\./.test(u)) u += 's';
+    return n(p.v) + ' ' + u + de + p.name;
+  }
+  mergeIng(extra, items) {
+    const out = extra.slice();
+    const done = this.state.checked || {};
+    const seen = {};
+    out.forEach((x) => { seen[x.id] = 1; (x.src || []).forEach((k) => { seen[k] = 1; }); });
+    let added = 0, merged = 0;
+    items.forEach((it) => {
+      if (seen[it.id]) return;
+      seen[it.id] = 1;
+      const p = this.parseIng(it.label);
+      const i = out.findIndex((x) => !done[x.id] && x.pk === p.key);
+      if (i >= 0) {
+        const x = out[i], q = this.parseIng(x.label);
+        if (p.fam === '-') { out[i] = Object.assign({}, x, { src: (x.src || []).concat(it.id), tag: this.joinTag(x.tag, it.tag) }); merged++; return; }
+        const tot = Object.assign({}, q, { v: q.v + p.v, name: p.v > q.v ? p.name : q.name, unit: q.unit || p.unit });
+        out[i] = Object.assign({}, x, { label: this.fmtIng(tot), src: (x.src || []).concat(it.id), tag: this.joinTag(x.tag, it.tag) });
+        merged++;
+      } else { out.push(Object.assign({}, it, { pk: p.key, src: [it.id] })); added++; }
+    });
+    return { extra: out, added, merged };
+  }
+  joinTag(a, b) { const l = String(a || '').split(', ').filter(Boolean); if (b && l.indexOf(b) < 0) l.push(b); return l.length > 2 ? l.slice(0, 2).join(', ') + ' +' + (l.length - 2) : l.join(', '); }
   ingOf(r) { const f = (this.state.servings || 4) / (r.serv || 4); return (r.ing || []).map((x) => this.scaleIng(x, f)); }
   loadDish() {
     if (!window.PhotoStore || !window.PhotoStore.dishAll) return;
@@ -1288,10 +1334,10 @@ class Component extends DCLogic {
       cartBtn: 'width:100%;height:52px;margin-top:14px;border:0;border-radius:16px;font-weight:600;font-size:15px;' + (added ? 'background:#E3F1DE;color:#2F5F3C' : 'background:' + th.primary + ';color:#fff'),
       addToCart: () => {
         if (!r) return;
-        const ids = {};
-        st.extra.forEach((x) => { ids[x.id] = true; });
-        const items = this.ingOf(r).map((x, i) => ({ id: 'r-' + r.id + '-' + i, label: x, qty: '', cat: this.classify(x), tag: r.t })).filter((x) => !ids[x.id]);
-        this.setState({ extra: st.extra.concat(items), added: Object.assign({}, st.added, { [r.id]: true }) });
+        const items = this.ingOf(r).map((x, i) => ({ id: 'r-' + r.id + '-' + i, label: x, qty: '', cat: this.classify(x), tag: r.t }));
+        const res = this.mergeIng(st.extra, items);
+        this.setState({ extra: res.extra, added: Object.assign({}, st.added, { [r.id]: true }) });
+        if (res.merged) this.toastMsg(res.merged + ' ingrédient' + (res.merged > 1 ? 's regroupés' : ' regroupé') + ' avec la liste');
       },
       slide, dots,
       weekLabel, nextEvt,
