@@ -66,6 +66,10 @@ main > *{animation:fadeUp .35s ease both}
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.1-.5-.5-2.1z"/></svg>
     <span>Maison</span>
   </button>
+  <button onClick="{{goSante}}" style="{{navSante}}">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/><path d="M12 10.5v5M9.5 13h5"/></svg>
+    <span>Santé</span>
+  </button>
   <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px">
     <button onClick="{{goVeille}}" style="{{navVeille}}">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>
@@ -420,6 +424,128 @@ main > *{animation:fadeUp .35s ease both}
       </div>
     </section>
   </div>
+</sc-if>
+
+<sc-if value="{{isSante}}" hint-placeholder-val="{{false}}">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
+    <div>
+      <div style="font-size:15px;color:{{th.muted}};font-weight:500">Privé · séparé de l'agenda de la famille</div>
+      <h1 style="font-family:Outfit,sans-serif;font-size:40px;margin:4px 0 0;font-weight:600;letter-spacing:-0.5px">Suivi santé</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+      <sc-for list="{{hMembers}}" as="m" hint-placeholder-count="4"><button onClick="{{m.pick}}" style="{{m.style}}"><sc-if value="{{m.lock}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="verrouillé"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></sc-if>{{m.label}}</button></sc-for>
+      <sc-if value="{{hOpen}}" hint-placeholder-val="{{true}}">
+        <button onClick="{{hShowPin}}" style="height:44px;padding:0 14px;border:0;border-radius:14px;background:{{th.card}};color:{{th.text}};font-weight:600">Code</button>
+        <sc-if value="{{hHasPin}}" hint-placeholder-val="{{false}}"><button onClick="{{hLock}}" style="height:44px;padding:0 14px;border:0;border-radius:14px;background:{{th.card}};color:{{th.text}};font-weight:600">Verrouiller</button></sc-if>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{hLocked}}" hint-placeholder-val="{{false}}">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center">
+      <section style="background:{{th.card}};border-radius:28px;padding:28px 36px;display:flex;flex-direction:column;align-items:center;gap:16px;width:360px">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="{{th.primary}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div style="font-family:Outfit,sans-serif;font-size:20px;font-weight:600">Carnet de {{hName}}</div>
+        <div style="display:flex;gap:14px"><sc-for list="{{hPinDots}}" as="d" hint-placeholder-count="4"><span style="{{d.style}}"></span></sc-for></div>
+        <sc-if value="{{hPinHasErr}}" hint-placeholder-val="{{false}}"><div style="color:#D0544B;font-weight:600;font-size:14px">{{hPinErr}}</div></sc-if>
+        <div style="display:grid;grid-template-columns:repeat(3,72px);gap:10px">
+          <sc-for list="{{hPad}}" as="k" hint-placeholder-count="12">
+            <sc-if value="{{k.full}}" hint-placeholder-val="{{true}}"><button onClick="{{k.press}}" style="height:60px;border:0;border-radius:18px;background:{{th.soft}};color:{{th.text}};font-family:Outfit,sans-serif;font-size:24px;font-weight:600">{{k.k}}</button></sc-if>
+            <sc-if value="{{k.empty}}" hint-placeholder-val="{{false}}"><span></span></sc-if>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hOpen}}" hint-placeholder-val="{{true}}">
+    <sc-if value="{{hFormPin}}" hint-placeholder-val="{{false}}">
+      <section style="background:{{th.card}};border-radius:20px;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <span style="font-weight:600">Code à 4 chiffres pour le carnet de {{hName}} :</span>
+        <input type="password" inputmode="numeric" maxlength="4" value="{{hPin1}}" onChange="{{onHPin1}}" placeholder="Code" style="width:110px;height:44px;border:0;border-radius:12px;background:{{th.soft}};padding:0 12px;font-size:16px;color:{{th.text}}">
+        <input type="password" inputmode="numeric" maxlength="4" value="{{hPin2}}" onChange="{{onHPin2}}" placeholder="Confirmer" style="width:110px;height:44px;border:0;border-radius:12px;background:{{th.soft}};padding:0 12px;font-size:16px;color:{{th.text}}">
+        <button onClick="{{hSavePin}}" style="height:44px;padding:0 16px;border:0;border-radius:12px;background:{{th.primary}};color:#fff;font-weight:600">Enregistrer</button>
+        <sc-if value="{{hHasPin}}" hint-placeholder-val="{{false}}"><button onClick="{{hRemovePin}}" style="height:44px;padding:0 14px;border:0;border-radius:12px;background:{{th.soft}};color:{{th.text}};font-weight:600">Retirer le code</button></sc-if>
+        <button onClick="{{hCancel}}" style="height:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:{{th.muted}};font-weight:600">Annuler</button>
+        <span style="font-size:13px;color:#D0544B;font-weight:600">{{hPinMsg}}</span>
+        <div style="width:100%;font-size:13px;color:{{th.muted}}">Le carnet est chiffré avec ce code avant d'être enregistré et synchronisé. Sans le code, personne ne peut le lire, pas même moi : en cas d'oubli, il est perdu.</div>
+      </section>
+    </sc-if>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-height:0">
+      <section style="background:{{th.card}};border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:Outfit,sans-serif;font-size:20px;margin:0;font-weight:600">Rendez-vous</h2><button onClick="{{hShowAppt}}" style="height:38px;padding:0 12px;border:0;border-radius:12px;background:{{th.primary}};color:#fff;font-weight:600">+ Ajouter</button></div>
+        <sc-if value="{{hFormAppt}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:{{th.soft}}">
+            <div style="display:flex;gap:8px"><input type="date" value="{{haDate}}" onChange="{{onHaDate}}" style="flex:1;height:40px;border:0;border-radius:10px;padding:0 8px;background:{{th.card}};color:{{th.text}}"><input type="time" value="{{haTime}}" onChange="{{onHaTime}}" style="width:104px;height:40px;border:0;border-radius:10px;padding:0 8px;background:{{th.card}};color:{{th.text}}"></div>
+            <input value="{{haWhat}}" onChange="{{onHaWhat}}" placeholder="Motif (contrôle, vaccin…)" style="height:40px;border:0;border-radius:10px;padding:0 10px;background:{{th.card}};color:{{th.text}}">
+            <input value="{{haDoc}}" onChange="{{onHaDoc}}" placeholder="Praticien" style="height:40px;border:0;border-radius:10px;padding:0 10px;background:{{th.card}};color:{{th.text}}">
+            <input value="{{haPlace}}" onChange="{{onHaPlace}}" placeholder="Lieu" style="height:40px;border:0;border-radius:10px;padding:0 10px;background:{{th.card}};color:{{th.text}}">
+            <div style="display:flex;gap:8px"><button onClick="{{hSaveAppt}}" style="flex:1;height:40px;border:0;border-radius:10px;background:{{th.primary}};color:#fff;font-weight:600">Enregistrer</button><button onClick="{{hCancel}}" style="height:40px;padding:0 12px;border:0;border-radius:10px;background:{{th.card}};color:{{th.text}};font-weight:600">Annuler</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{hNoAppt}}" hint-placeholder-val="{{false}}"><div style="color:{{th.muted}};font-size:14px">Aucun rendez-vous à venir.</div></sc-if>
+        <sc-for list="{{hAppts}}" as="a" hint-placeholder-count="2">
+          <div style="{{a.style}}">
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:{{th.primary}}">{{a.when}}<sc-if value="{{a.hasRel}}" hint-placeholder-val="{{true}}"> · {{a.rel}}</sc-if></div><div style="font-weight:600">{{a.title}}</div><sc-if value="{{a.hasSub}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:{{th.muted}}">{{a.sub}}</div></sc-if></div>
+            <button onClick="{{a.del}}" aria-label="Supprimer" style="width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:{{th.muted}};font-size:18px">×</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{hHasPast}}" hint-placeholder-val="{{false}}"><div style="font-size:12px;font-weight:700;letter-spacing:1.2px;color:{{th.muted}};margin-top:4px">PASSÉS</div></sc-if>
+        <sc-for list="{{hPast}}" as="a" hint-placeholder-count="0">
+          <div style="{{a.style}}"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">{{a.when}}</div><div style="font-weight:600">{{a.title}}</div></div><button onClick="{{a.del}}" aria-label="Supprimer" style="width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:{{th.muted}};font-size:18px">×</button></div>
+        </sc-for>
+      </section>
+
+      <section style="background:{{th.card}};border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:Outfit,sans-serif;font-size:20px;margin:0;font-weight:600">Cycle</h2><sc-if value="{{hCycleOn}}" hint-placeholder-val="{{false}}"><button onClick="{{hCycleToggle}}" style="height:34px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:{{th.muted}};font-weight:600;font-size:13px">Désactiver</button></sc-if></div>
+        <sc-if value="{{hCycleOff}}" hint-placeholder-val="{{true}}">
+          <div style="color:{{th.muted}};font-size:14px">Suivi des règles : prévision des prochaines règles et de la période fertile, à partir de l'historique.</div>
+          <button onClick="{{hCycleToggle}}" style="height:44px;border:0;border-radius:12px;background:{{th.soft}};color:{{th.text}};font-weight:600">Activer le suivi du cycle</button>
+        </sc-if>
+        <sc-if value="{{hCycleOn}}" hint-placeholder-val="{{false}}">
+          <div style="font-family:Outfit,sans-serif;font-size:18px;font-weight:600;line-height:1.25">{{hNext}}</div>
+          <sc-if value="{{hHasCycInfo}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:{{th.muted}}">{{hCycInfo}}</div></sc-if>
+          <div style="font-size:13px;color:#2F8C83;font-weight:600">{{hFertile}}</div>
+          <div style="display:flex;gap:8px">
+            <sc-if value="{{hNotOngoing}}" hint-placeholder-val="{{true}}"><button onClick="{{hStartToday}}" style="flex:1;height:42px;border:0;border-radius:12px;background:#E0607E;color:#fff;font-weight:600">Règles aujourd'hui</button></sc-if>
+            <sc-if value="{{hOngoing}}" hint-placeholder-val="{{false}}"><button onClick="{{hEndToday}}" style="flex:1;height:42px;border:0;border-radius:12px;background:#E0607E;color:#fff;font-weight:600">Terminées aujourd'hui</button></sc-if>
+            <button onClick="{{hShowPeriod}}" style="height:42px;padding:0 12px;border:0;border-radius:12px;background:{{th.soft}};color:{{th.text}};font-weight:600">Saisir des dates</button>
+          </div>
+          <sc-if value="{{hFormPeriod}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:{{th.soft}}">
+              <div style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600">Début<input type="date" value="{{hpStart}}" onChange="{{onHpStart}}" style="flex:1;height:38px;border:0;border-radius:10px;padding:0 8px;background:{{th.card}};color:{{th.text}}">Fin<input type="date" value="{{hpEnd}}" onChange="{{onHpEnd}}" style="flex:1;height:38px;border:0;border-radius:10px;padding:0 8px;background:{{th.card}};color:{{th.text}}"></div>
+              <div style="display:flex;gap:6px"><sc-for list="{{hFlows}}" as="f" hint-placeholder-count="3"><button onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for></div>
+              <input value="{{hpNote}}" onChange="{{onHpNote}}" placeholder="Symptômes, remarques…" style="height:38px;border:0;border-radius:10px;padding:0 10px;background:{{th.card}};color:{{th.text}}">
+              <div style="display:flex;gap:8px"><button onClick="{{hSavePeriod}}" style="flex:1;height:40px;border:0;border-radius:10px;background:{{th.primary}};color:#fff;font-weight:600">Enregistrer</button><button onClick="{{hCancel}}" style="height:40px;padding:0 12px;border:0;border-radius:10px;background:{{th.card}};color:{{th.text}};font-weight:600">Annuler</button></div>
+            </div>
+          </sc-if>
+          <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{hPrevM}}" aria-label="Mois précédent" style="width:34px;height:34px;border:0;border-radius:10px;background:{{th.soft}};color:{{th.text}};font-weight:700">‹</button><span style="font-weight:600;text-transform:capitalize">{{hMonthLabel}}</span><button onClick="{{hNextM}}" aria-label="Mois suivant" style="width:34px;height:34px;border:0;border-radius:10px;background:{{th.soft}};color:{{th.text}};font-weight:700">›</button></div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;font-weight:700;color:{{th.muted}}"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"><sc-for list="{{hCells}}" as="d" hint-placeholder-count="30"><span style="{{d.style}}">{{d.n}}</span></sc-for></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:{{th.muted}}"><span><b style="color:#E0607E">●</b> règles</span><span><b style="color:#F6C9D3">●</b> prévues</span><span><b style="color:#3FA39A">●</b> ovulation</span><span><b style="color:#9FD6CF">●</b> fertile</span></div>
+          <sc-for list="{{hPeriods}}" as="p" hint-placeholder-count="0">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="flex:1"><b>{{p.label}}</b> <span style="color:{{th.muted}}">{{p.sub}}</span></span><button onClick="{{p.del}}" aria-label="Supprimer" style="width:28px;height:28px;border:0;background:transparent;color:{{th.muted}};font-size:16px">×</button></div>
+          </sc-for>
+        </sc-if>
+      </section>
+
+      <section style="background:{{th.card}};border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:Outfit,sans-serif;font-size:20px;margin:0;font-weight:600">Notes</h2><button onClick="{{hShowNote}}" style="height:38px;padding:0 12px;border:0;border-radius:12px;background:{{th.primary}};color:#fff;font-weight:600">+ Ajouter</button></div>
+        <div style="font-size:13px;color:{{th.muted}}">Symptômes, traitements, vaccins, mesures…</div>
+        <sc-if value="{{hFormNote}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:{{th.soft}}">
+            <input type="date" value="{{hnDate}}" onChange="{{onHnDate}}" style="height:40px;border:0;border-radius:10px;padding:0 8px;background:{{th.card}};color:{{th.text}}">
+            <textarea value="{{hnText}}" onChange="{{onHnText}}" placeholder="Ex. : fièvre 38,5 °C, Doliprane 500 à 19 h" style="height:80px;border:0;border-radius:10px;padding:8px 10px;background:{{th.card}};color:{{th.text}};font:inherit;resize:none"></textarea>
+            <div style="display:flex;gap:8px"><button onClick="{{hSaveNote}}" style="flex:1;height:40px;border:0;border-radius:10px;background:{{th.primary}};color:#fff;font-weight:600">Enregistrer</button><button onClick="{{hCancel}}" style="height:40px;padding:0 12px;border:0;border-radius:10px;background:{{th.card}};color:{{th.text}};font-weight:600">Annuler</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{hNoNotes}}" hint-placeholder-val="{{false}}"><div style="color:{{th.muted}};font-size:14px">Aucune note.</div></sc-if>
+        <sc-for list="{{hNotes}}" as="n" hint-placeholder-count="2">
+          <div style="display:flex;gap:8px;padding:10px 12px;border-radius:14px;background:{{th.soft}}"><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:{{th.primary}}">{{n.when}}</div><div style="font-size:14px;white-space:pre-wrap">{{n.text}}</div></div><button onClick="{{n.del}}" aria-label="Supprimer" style="width:30px;height:30px;border:0;background:transparent;color:{{th.muted}};font-size:18px">×</button></div>
+        </sc-for>
+      </section>
+    </div>
+  </sc-if>
 </sc-if>
 
 <sc-if value="{{isAgenda}}" hint-placeholder-val="{{false}}">
@@ -2290,9 +2416,9 @@ class Component extends DCLogic {
       addTask: () => this.addTask(),
       resetDemo: () => this.resetDemoData(), resetLabel: st.resetArm ? 'Confirmer ?' : 'Effacer',
       resetStyle: 'height:44px;padding:0 16px;border:0;border-radius:14px;font-weight:700;flex-shrink:0;' + (st.resetArm ? 'background:#B3261E;color:#FFFFFF' : 'background:' + th.soft + ';color:' + th.text),
-      isFrigo: tab === 'frigo', isFamille: tab === 'famille', isMaison: tab === 'maison',
-      navFrigo: nav('frigo'), navFamille: nav('famille'), navMaison: nav('maison'),
-      goFrigo: () => this.go('frigo'), goFamille: () => this.go('famille'), goMaison: () => this.go('maison'),
+      isFrigo: tab === 'frigo', isFamille: tab === 'famille', isMaison: tab === 'maison', isSante: tab === 'sante',
+      navFrigo: nav('frigo'), navFamille: nav('famille'), navMaison: nav('maison'), navSante: nav('sante'),
+      goFrigo: () => this.go('frigo'), goFamille: () => this.go('famille'), goMaison: () => this.go('maison'), goSante: () => this.go('sante'),
       openGen: set('genOpen', true), closeGen: set('genOpen', false), genOpen: st.genOpen,
       lockedLine: nLocked ? nLocked + ' repas verrouillé' + (nLocked > 1 ? 's' : '') + ' (cadenas) ' + (nLocked > 1 ? 'seront conservés.' : 'sera conservé.') : 'Astuce : le cadenas sur un repas le garde.',
       genQuickTrack: track(st.genQuick), genQuickPressed: st.genQuick ? 'true' : 'false', toggleGenQuick: flip('genQuick'),

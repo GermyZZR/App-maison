@@ -1,18 +1,18 @@
 /* Valeurs propres au mode téléphone (calculées à partir de celles de la tablette) */
 export function phoneExtras(comp, v) {
   const st = comp.state, th = v.th, tab = st.tab;
-  const known = ['courses', 'repas', 'agenda', 'plus', 'frigo', 'famille', 'maison', 'settings'];
+  const known = ['courses', 'repas', 'agenda', 'plus', 'frigo', 'famille', 'maison', 'sante', 'settings'];
   const isHome = known.indexOf(tab) < 0;
-  const sub = ['frigo', 'famille', 'maison', 'settings'].indexOf(tab) >= 0;
+  const sub = ['frigo', 'famille', 'maison', 'sante', 'settings'].indexOf(tab) >= 0;
   const navS = (on) => 'flex:1;min-width:0;height:58px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;' + (on ? 'background:' + th.accent + ';color:#17262C' : 'background:transparent;color:#B9C6C9');
   const ti = (new Date().getDay() + 6) % 7;
   const LONG = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   const dayStyle = (i) => (i === ti ? 'box-shadow:inset 0 0 0 3px ' + th.accent : '');
-  const TITLES = { courses: 'Courses', repas: 'Menus', agenda: 'Agenda', plus: 'Plus', frigo: 'Frigo & anti-gaspi', famille: 'Famille', maison: 'Maison & animaux', settings: 'Réglages' };
+  const TITLES = { courses: 'Courses', repas: 'Menus', agenda: 'Agenda', plus: 'Plus', frigo: 'Frigo & anti-gaspi', famille: 'Famille', maison: 'Maison & animaux', sante: 'Suivi santé', settings: 'Réglages' };
   const out = v.bins.filter((b) => b.out && !b.done)[0];
   return {
     pIsHome: isHome, pIsCourses: tab === 'courses', pIsRepas: tab === 'repas', pIsAgenda: tab === 'agenda', pIsPlus: tab === 'plus',
-    pIsFrigo: tab === 'frigo', pIsFamille: tab === 'famille', pIsMaison: tab === 'maison', pIsSettings: tab === 'settings',
+    pIsFrigo: tab === 'frigo', pIsFamille: tab === 'famille', pIsMaison: tab === 'maison', pIsSante: tab === 'sante', pIsSettings: tab === 'settings',
     pSub: sub, pNoSub: !sub, pTitle: TITLES[tab] || (v.greeting + (v.meName ? ' ' + v.meName : '') + ' !'),
     pNavHome: navS(isHome), pNavCourses: navS(tab === 'courses'), pNavRepas: navS(tab === 'repas'), pNavAgenda: navS(tab === 'agenda'), pNavPlus: navS(tab === 'plus' || sub),
     goPlus: () => comp.go('plus'), pBack: () => comp.go('plus'),

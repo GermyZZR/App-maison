@@ -38,7 +38,7 @@ if not fcss:  # format @fontsource changé : on reprend les polices déjà publi
 open(DIST + '/fonts.css', 'w').write('\n'.join(fcss))
 
 shutil.copy(NM + '/preact/dist/preact.module.js', DIST + '/preact.module.js')
-for f in ('runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js'):
+for f in ('runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'health.js'):
     shutil.copy(ROOT + '/src/' + f, DIST + '/' + f)
 phone_tpl = open(ROOT + '/src/phone.html', encoding='utf-8').read().replace('<!--FX-->', open(ROOT + '/src/fx.html', encoding='utf-8').read())
 
@@ -76,7 +76,7 @@ index = f'''<!doctype html>
 <script>
 // Android 8 et plus ancien : l'installation « app » plante sur certaines tablettes (Huawei).
 // Sans manifeste, Chrome crée un simple raccourci, qui s'ouvre dans Chrome puis passe en plein écran au premier toucher.
-(function(){{ var m = /Android (\d+)/.exec(navigator.userAgent); if (m && +m[1] < 10) return;
+(function(){{ var m = /Android ([0-9]+)/.exec(navigator.userAgent); if (m && +m[1] < 10) return;
   var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }})();
 </script>
 <link rel="icon" href="icons/icon-192.png">
@@ -240,7 +240,7 @@ icon(192, False).save(DIST + '/icons/icon-192.png')
 icon(512, False).save(DIST + '/icons/icon-512.png')
 icon(512, True).save(DIST + '/icons/maskable-512.png')
 
-files = ['./', 'index.html', 'app.js?v=' + VERSION, 'runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'preact.module.js', 'fonts.css', 'manifest.webmanifest',
+files = ['./', 'index.html', 'app.js?v=' + VERSION, 'runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'health.js', 'preact.module.js', 'fonts.css', 'manifest.webmanifest',
          'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'] + ['fonts/' + f for f in sorted(os.listdir(DIST + '/fonts'))]
 sw = f'''const CACHE = 'maison-{VERSION}';
 const FILES = {json.dumps(files)};
