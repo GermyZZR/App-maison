@@ -30,6 +30,11 @@ for fam, weights in (('outfit', (400, 500, 600, 700)), ('inter', (400, 500, 600,
             shutil.copy(f'{NM}/@fontsource/{fam}/files/{fn}', f'{DIST}/fonts/{fn}')
             block = re.sub(r'src: [^;]+;', f"src: url(fonts/{fn}) format('woff2');", block)
             fcss.append(block)
+if not fcss:  # format @fontsource changé : on reprend les polices déjà publiées
+    REF = '/home/claude/app-maison/docs'
+    for fn in os.listdir(REF + '/fonts'):
+        shutil.copy(REF + '/fonts/' + fn, DIST + '/fonts/' + fn)
+    fcss = [open(REF + '/fonts.css', encoding='utf-8').read()]
 open(DIST + '/fonts.css', 'w').write('\n'.join(fcss))
 
 shutil.copy(NM + '/preact/dist/preact.module.js', DIST + '/preact.module.js')

@@ -60,6 +60,7 @@
   <div class="chips"><sc-for list="{{usual}}" as="u" hint-placeholder-count="4"><button onClick="{{u.add}}" class="btn" style="height:40px;padding:0 14px;font-size:14px;background:var(--card);color:var(--text)">+ {{u.label}}</button></sc-for></div>
   <div class="row" style="justify-content:space-between;min-height:40px">
     <span class="mut">{{remaining}} à acheter · {{inCart}} au panier</span>
+    <sc-if value="{{hasOpen}}" hint-placeholder-val="{{true}}"><button onClick="{{shareList}}" class="btn" style="height:40px;padding:0 14px;background:var(--card);color:var(--text);font-size:14px;margin-left:auto;margin-right:8px">Partager</button></sc-if>
     <sc-if value="{{hasCart}}" hint-placeholder-val="{{false}}"><button onClick="{{clearCart}}" class="btn" style="height:40px;padding:0 14px;background:var(--card);color:var(--text);font-size:14px">Vider le panier</button></sc-if>
   </div>
   <sc-for list="{{pCats}}" as="c" hint-placeholder-count="3">
