@@ -3,6 +3,8 @@ import { DCLogic, boot } from './runtime.js';
 import { seasonExtras } from './season.js';
 import { phoneExtras } from './phone.js';
 import { createSync } from './sync.js';
+import EXTRA_RECIPES from './recipes.js';
+window.__EXTRA_RECIPES = EXTRA_RECIPES;
 
 class Component extends DCLogic {
   constructor(props) {
@@ -80,10 +82,19 @@ class Component extends DCLogic {
       mk('a11', 'Courgettes panées', '15 min', 'green', ['2 courgettes', '1 œuf', '60 g de chapelure', '30 g de parmesan', 'Sauce au fromage blanc'], ['Couper les courgettes en bâtonnets.', 'Les passer dans l’œuf puis dans la chapelure au parmesan.', 'Vaporiser un peu d’huile, cuire 10 min à 200 °C en les retournant à mi-cuisson.']),
       mk('x10', 'Velouté de carottes', '30 min', 'soup', ['1 kg de carottes', '1 pomme de terre', '1 oignon', 'Cumin'], ['Éplucher et couper les légumes.', 'Cuire 20 min dans 1 L de bouillon.', 'Mixer avec une pincée de cumin.'])
     ].forEach((m) => { this.meals[m.id] = m; });
+    // recettes supplémentaires (recipes.js) : [id, titre, temps, palette, appareil, options, ingrédients, étapes, anti-gaspi]
+    const XV = {}, XS = {}, XU = {};
+    (window.__EXTRA_RECIPES || []).forEach((r) => {
+      if (this.meals[r[0]]) return;
+      this.meals[r[0]] = mk(r[0], r[1], r[2], r[3], r[6], r[7]);
+      if (r[5].indexOf('v') >= 0) XV[r[0]] = 1;
+      if (r[5].indexOf('d') >= 0) XS[r[0]] = 1;
+      if (r[8] && r[8].length) XU[r[0]] = r[8];
+    });
     const VEG = { m1: 1, s1: 1, m5: 1, s7: 1, x1: 1, x3: 1, x4: 1, x5: 1, x6: 1, x7: 1, x8: 1, x10: 1, t1: 1, t2: 1, t4: 1, t5: 1, t7: 1, t8: 1, t9: 1, t10: 1, a1: 1, a4: 1, a5: 1, a7: 1, a9: 1, a10: 1, a11: 1 };
     const SWEET = { x3: 1, t9: 1, a9: 1, t10: 1 }; // desserts et à-côtés : pas proposés comme repas par les menus auto
     const USES = { t2: ['potimarron', 'crème'], t5: ['épinards', 'pois chiches'], t8: ['pommes de terre'], a4: ['courgette', 'poivron', 'champignons'], a9: ['pomme'], a11: ['courgette'], x1: ['courgette', 'crème'], x2: ['riz', 'jambon', 'petits pois'], x3: ['banane'], x4: ['pain'], x7: ['lentilles'], x8: ['jambon', 'mozzarella', 'yaourt'] };
-    Object.keys(this.meals).forEach((id) => { const m = this.meals[id]; m.veg = !!VEG[id]; m.quick = this.stepDur(m.time) <= 1800; m.uses = USES[id] || []; m.cat = id[0] === 't' && /^t\d+$/.test(id) ? 'thermomix' : /^a\d+$/.test(id) ? 'airfryer' : 'classique'; m.side = !!SWEET[id]; });
+    Object.keys(this.meals).forEach((id) => { const m = this.meals[id]; m.veg = !!(VEG[id] || XV[id]); m.quick = this.stepDur(m.time) <= 1800; m.uses = USES[id] || XU[id] || []; m.cat = id[0] === 't' && /^t\d+$/.test(id) ? 'thermomix' : /^a\d+$/.test(id) ? 'airfryer' : 'classique'; m.side = !!(SWEET[id] || XS[id]); });
     const plan = {};
     this.days.forEach((d, i) => { plan[i + 'm'] = d.midi.id; plan[i + 's'] = d.soir.id; });
     Object.assign(this.state, {

@@ -38,7 +38,7 @@ if not fcss:  # format @fontsource changé : on reprend les polices déjà publi
 open(DIST + '/fonts.css', 'w').write('\n'.join(fcss))
 
 shutil.copy(NM + '/preact/dist/preact.module.js', DIST + '/preact.module.js')
-for f in ('runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'health.js'):
+for f in ('runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'health.js', 'recipes.js'):
     shutil.copy(ROOT + '/src/' + f, DIST + '/' + f)
 phone_tpl = open(ROOT + '/src/phone.html', encoding='utf-8').read().replace('<!--FX-->', open(ROOT + '/src/fx.html', encoding='utf-8').read())
 
@@ -47,6 +47,8 @@ app = ("import { h, render } from './preact.module.js';\n"
        "import { seasonExtras } from './season.js';\n"
        "import { phoneExtras } from './phone.js';\n"
        "import { createSync } from './sync.js';\n"
+       "import EXTRA_RECIPES from './recipes.js';\n"
+       "window.__EXTRA_RECIPES = EXTRA_RECIPES;\n"
        + logic +
        "\nconst TEMPLATE = " + json.dumps(tpl, ensure_ascii=False) + ";\n"
        "const PHONE = " + json.dumps(phone_tpl, ensure_ascii=False) + ";\n"
@@ -240,7 +242,7 @@ icon(192, False).save(DIST + '/icons/icon-192.png')
 icon(512, False).save(DIST + '/icons/icon-512.png')
 icon(512, True).save(DIST + '/icons/maskable-512.png')
 
-files = ['./', 'index.html', 'app.js?v=' + VERSION, 'runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'health.js', 'preact.module.js', 'fonts.css', 'manifest.webmanifest',
+files = ['./', 'index.html', 'app.js?v=' + VERSION, 'runtime.js', 'season.js', 'phone.js', 'sync.js', 'kiosk.js', 'qrcode.js', 'health.js', 'recipes.js', 'preact.module.js', 'fonts.css', 'manifest.webmanifest',
          'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'] + ['fonts/' + f for f in sorted(os.listdir(DIST + '/fonts'))]
 sw = f'''const CACHE = 'maison-{VERSION}';
 const FILES = {json.dumps(files)};
