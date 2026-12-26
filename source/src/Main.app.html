@@ -194,7 +194,7 @@ main > *{animation:fadeUp .35s ease both}
       <button onClick="{{weekCourses}}" style="height:52px;padding:0 18px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">Ajouter aux courses</button>
     </div>
   </div>
-  <div style="flex:1;display:flex;gap:12px;min-height:0">
+  <div ontouchstart="{{agTs}}" ontouchmove="{{agTm}}" ontouchend="{{mwTe}}" style="touch-action:pan-y;flex:1;display:flex;gap:12px;min-height:0">
     <div style="width:60px;display:flex;flex-direction:column;gap:12px">
       <div style="height:64px"></div>
       <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}};writing-mode:vertical-rl;transform:rotate(180deg)">MIDI</div>
@@ -2578,6 +2578,15 @@ class Component extends DCLogic {
       mwLabel: mWd[0].getDate() + ' ' + MSH[mWd[0].getMonth()] + ' → ' + mWd[6].getDate() + ' ' + MSH[mWd[6].getMonth()],
       mwCanPrev: mOff > 0, mwCanNext: mOff < 8,
       mwPrev: () => this.setState({ mealWeek: Math.max(0, (this.state.mealWeek || 0) - 1) }),
+      mwTe: (e) => {
+        const a = this._agSw, t = e.changedTouches && e.changedTouches[0]; this._agSw = null;
+        if (!a || !t) return;
+        const dx = t.clientX - a[0], dy = t.clientY - a[1];
+        if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+        const cur = this.state.mealWeek || 0, n = Math.max(0, Math.min(8, cur + (dx < 0 ? 1 : -1)));
+        if (n !== cur) { this.setState({ mealWeek: n }); this.chime && this.chime('tap'); }
+        else this.toastMsg(n === 0 ? 'C’est déjà la semaine en cours' : 'Pas plus de 8 semaines à l’avance');
+      },
       mwNext: () => this.setState({ mealWeek: Math.min(8, (this.state.mealWeek || 0) + 1) }),
       mwPrevStyle: 'width:52px;height:52px;border:0;border-radius:16px;background:' + th.card + ';color:' + th.text + ';font-size:24px;font-weight:700;' + (mOff > 0 ? '' : 'opacity:.35'),
       mwNextStyle: 'width:52px;height:52px;border:0;border-radius:16px;background:' + th.card + ';color:' + th.text + ';font-size:24px;font-weight:700;' + (mOff < 8 ? '' : 'opacity:.35'),

@@ -92,6 +92,7 @@
     <button onClick="{{mwNext}}" aria-label="Semaine suivante" class="btn btn-s" style="width:44px;height:44px;padding:0;font-size:22px">›</button>
     <button onClick="{{clearWeek}}" class="btn btn-s" style="height:44px;font-size:14px">{{clearLabel}}</button>
   </div>
+  <div ontouchstart="{{agTs}}" ontouchmove="{{agTm}}" ontouchend="{{mwTe}}" style="touch-action:pan-y;display:flex;flex-direction:column;gap:12px">
   <sc-for list="{{pDays}}" as="d" hint-placeholder-count="7">
     <section class="pc" style="{{d.pStyle}}">
       <div class="row" style="justify-content:space-between"><h2>{{d.long}}</h2><sc-if value="{{d.today}}" hint-placeholder-val="{{false}}"><span style="background:var(--accent);color:#17262C;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:700">Aujourd'hui</span></sc-if></div>
@@ -107,6 +108,7 @@
       </button>
     </section>
   </sc-for>
+  </div>
 </sc-if>
 
 <sc-if value="{{pIsAgenda}}" hint-placeholder-val="{{false}}">
