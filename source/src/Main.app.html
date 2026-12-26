@@ -939,6 +939,14 @@ main > *{animation:fadeUp .35s ease both}
       <button onClick="{{toggleGenQuick}}" aria-label="Rapide en semaine" aria-pressed="{{genQuickPressed}}" style="{{genQuickTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div><div style="font-weight:600;font-size:15px">Recettes Thermomix</div><div style="font-size:13px;color:{{th.muted}}">À proposer dans les menus</div></div>
+      <button onClick="{{toggleGenTmx}}" aria-label="Recettes Thermomix" aria-pressed="{{genTmxPressed}}" style="{{genTmxTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div><div style="font-weight:600;font-size:15px">Recettes air fryer</div><div style="font-size:13px;color:{{th.muted}}">À proposer dans les menus</div></div>
+      <button onClick="{{toggleGenAir}}" aria-label="Recettes air fryer" aria-pressed="{{genAirPressed}}" style="{{genAirTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
       <div><div style="font-weight:600;font-size:15px">Au moins 2 dîners végétariens</div><div style="font-size:13px;color:{{th.muted}}">Plus léger, plus varié</div></div>
       <button onClick="{{toggleGenVeg}}" aria-label="Au moins 2 dîners végétariens" aria-pressed="{{genVegPressed}}" style="{{genVegTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
     </div>
@@ -1021,6 +1029,7 @@ main > *{animation:fadeUp .35s ease both}
         <input id="e-time" value="{{eTime}}" onChange="{{onETime}}" placeholder="Ex. : 30 min" style="height:48px;border:0;border-radius:14px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}};min-width:0">
         <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}}">POUR</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{eServ}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-weight:600;font-size:15px;margin-right:4px">Appareil</span><sc-for list="{{eCats}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
         <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-weight:600;font-size:15px">Végétarien</span><button onClick="{{toggleEVeg}}" aria-label="Végétarien" aria-pressed="{{eVegPressed}}" style="{{eVegTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button></div>
         <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}}">COULEUR DE L'ILLUSTRATION</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ePals}}" as="p" hint-placeholder-count="8"><button onClick="{{p.pick}}" aria-label="{{p.label}}" style="{{p.style}}"></button></sc-for></div>
@@ -1054,11 +1063,12 @@ main > *{animation:fadeUp .35s ease both}
     </div>
     <label for="pick-q" style="position:absolute;left:-9999px">Rechercher</label>
     <input id="pick-q" value="{{pickQ}}" onChange="{{onPickQ}}" placeholder="Rechercher une recette ou un ingrédient…" style="height:48px;border:0;border-radius:14px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}};min-width:0">
+    <div style="display:flex;gap:8px;overflow-x:auto"><sc-for list="{{pickCats}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
     <div style="flex:1;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;min-height:0">
       <sc-for list="{{pickList}}" as="m" hint-placeholder-count="6">
         <button onClick="{{m.pick}}" style="border:0;text-align:left;background:{{m.bg}};color:#17262C;border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:12px;min-height:72px">
           <sc-if value="{{m.img}}" hint-placeholder-val="{{false}}"><img src="{{m.img}}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex-shrink:0;border:3px solid #fff"></sc-if><sc-if value="{{m.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="52" height="52" aria-hidden="true" style="flex-shrink:0"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{m.c}}"/><circle cx="47" cy="54" r="8" fill="{{m.c2}}"/><circle cx="66" cy="49" r="4" fill="{{m.c3}}"/></svg></sc-if>
-          <span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:15px">{{m.t}}</span><span style="display:block;font-size:12px;color:#4A3B2A">{{m.time}}<sc-if value="{{m.veg}}" hint-placeholder-val="{{false}}"> · végétarien</sc-if><sc-if value="{{m.own}}" hint-placeholder-val="{{false}}"> · perso</sc-if></span></span>
+          <span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:15px">{{m.t}}</span><span style="display:block;font-size:12px;color:#4A3B2A">{{m.time}}<sc-if value="{{m.hasCat}}" hint-placeholder-val="{{false}}"> · <b>{{m.catL}}</b></sc-if><sc-if value="{{m.veg}}" hint-placeholder-val="{{false}}"> · végétarien</sc-if><sc-if value="{{m.own}}" hint-placeholder-val="{{false}}"> · perso</sc-if></span></span>
         </button>
       </sc-for>
       <sc-if value="{{noPick}}" hint-placeholder-val="{{false}}"><div style="font-size:15px;color:{{th.muted}};padding:12px">Aucune recette trouvée.</div></sc-if>
@@ -1206,11 +1216,36 @@ class Component extends DCLogic {
       mk('x7', 'Dahl de lentilles corail', '30 min', 'curry', ['250 g de lentilles corail', '40 cl de lait de coco', '1 oignon', '2 c. à c. de curry', 'Coriandre'], ['Faire revenir l’oignon avec le curry.', 'Ajouter lentilles, lait de coco et 40 cl d’eau.', 'Cuire 20 min en remuant, parsemer de coriandre.']),
       mk('x8', 'Omelette aux restes', '15 min', 'cream', ['6 œufs', 'Jambon ou restes de légumes', 'Mozzarella', 'Herbes'], ['Battre les œufs avec les herbes.', 'Verser dans la poêle, ajouter les restes.', 'Parsemer de mozzarella et cuire 8 min à couvert.']),
       mk('x9', 'Hachis parmentier', '50 min', 'soup', ['500 g de bœuf haché', '1 kg de pommes de terre', '20 cl de lait', 'Emmental râpé'], ['Préparer une purée avec le lait.', 'Faire revenir la viande, la mettre dans un plat.', 'Couvrir de purée et de fromage, gratiner 20 min.']),
+      // —— Thermomix (vit. = vitesse, « sens inverse » pour ne pas hacher) ——
+      mk('t1', 'Risotto crémeux au parmesan', '30 min', 'cream', ['300 g de riz arborio', '1 oignon', '40 g de parmesan', '10 cl de vin blanc', '900 ml de bouillon de légumes', '30 g de beurre'], ['Mixer le parmesan 10 s / vit. 10, réserver.', 'Hacher l’oignon 5 s / vit. 5, ajouter 20 g de beurre et rissoler 3 min / 120 °C / vit. 1.', 'Ajouter le riz et nacrer 2 min / 120 °C / sens inverse / vit. 1.', 'Verser le vin et le bouillon, cuire 17 min / 100 °C / sens inverse / vit. 1, sans le gobelet (panier posé sur le couvercle).', 'Ajouter le parmesan et le reste de beurre, mélanger 20 s / sens inverse / vit. 1, laisser reposer 2 min.']),
+      mk('t2', 'Velouté de potimarron', '35 min', 'soup', ['800 g de potimarron', '1 oignon', '1 pomme de terre', '600 ml de bouillon', '10 cl de crème', 'Muscade'], ['Hacher l’oignon 5 s / vit. 5, rissoler 3 min / 120 °C / vit. 1 avec un filet d’huile.', 'Ajouter le potimarron et la pomme de terre en morceaux, puis le bouillon.', 'Cuire 25 min / 100 °C / vit. 1.', 'Ajouter la crème et la muscade, mixer 1 min en montant progressivement à vit. 10.']),
+      mk('t3', 'Blanquette de poulet express', '40 min', 'cream', ['600 g de blancs de poulet', '3 carottes', '250 g de champignons', '1 oignon', '400 ml de bouillon de volaille', '20 cl de crème', '1 jaune d’œuf', '1 citron'], ['Hacher l’oignon 5 s / vit. 5, rissoler 3 min / 120 °C / vit. 1.', 'Ajouter le poulet en cubes, les carottes en rondelles, les champignons et le bouillon.', 'Cuire 25 min / 100 °C / sens inverse / vit. 1.', 'Ajouter crème, jaune d’œuf et un filet de citron, mélanger 2 min / 90 °C / sens inverse / vit. 1. Servir avec du riz.']),
+      mk('t4', 'One-pot pâtes tomate-mascarpone', '20 min', 'pasta', ['350 g de pâtes courtes', '1 boîte de tomates concassées', '2 gousses d’ail', '100 g de mascarpone', '600 ml d’eau', 'Basilic'], ['Hacher l’ail 3 s / vit. 7.', 'Ajouter tomates, eau, sel et pâtes.', 'Cuire selon le temps du paquet + 2 min / 100 °C / sens inverse / vit. 1, sans le gobelet.', 'Ajouter le mascarpone et le basilic, mélanger 20 s / sens inverse / vit. 1.']),
+      mk('t5', 'Curry de pois chiches', '30 min', 'curry', ['2 boîtes de pois chiches', '1 boîte de lait de coco', '1 boîte de tomates concassées', '1 oignon', '1 morceau de gingembre', '2 c. à c. de curry', 'Épinards frais'], ['Hacher oignon et gingembre 5 s / vit. 5, rissoler 3 min / 120 °C / vit. 1 avec le curry.', 'Ajouter pois chiches égouttés, tomates et lait de coco.', 'Cuire 20 min / 100 °C / sens inverse / vit. 1.', 'Ajouter les épinards 2 min / 100 °C / sens inverse / vit. 1. Servir avec du riz ou du naan.']),
+      mk('t6', 'Saumon et légumes vapeur', '30 min', 'fish', ['4 pavés de saumon', '400 g de brocoli', '3 carottes', '200 g de riz basmati', '1 citron', 'Aneth'], ['Mettre 1 L d’eau dans le bol, le riz dans le panier cuisson.', 'Disposer carottes et brocoli dans le Varoma, le saumon citronné sur le plateau.', 'Cuire 25 min / Varoma / vit. 1.', 'Vérifier la cuisson du saumon, parsemer d’aneth.']),
+      mk('t7', 'Pâte à pizza maison', '1 h 15', 'tomato', ['500 g de farine', '300 ml d’eau tiède', '1 sachet de levure de boulanger', '2 c. à s. d’huile d’olive', '1 c. à c. de sel'], ['Mettre eau, levure et huile, chauffer 2 min / 37 °C / vit. 2.', 'Ajouter farine et sel, pétrir 2 min / mode pétrin.', 'Laisser lever 1 h dans un saladier couvert.', 'Étaler, garnir et cuire 12 min à 250 °C.']),
+      mk('t8', 'Purée maison onctueuse', '30 min', 'cream', ['1 kg de pommes de terre', '300 ml de lait', '50 g de beurre', 'Muscade'], ['Mettre le fouet. Ajouter les pommes de terre en dés, le lait et le sel.', 'Cuire 25 min / 98 °C / vit. 1.', 'Ajouter le beurre et la muscade, fouetter 30 s / vit. 3.']),
+      mk('t9', 'Crème dessert au chocolat', '20 min', 'berry', ['500 ml de lait', '100 g de chocolat noir', '40 g de sucre', '30 g de maïzena', '2 œufs'], ['Mixer le chocolat 10 s / vit. 8.', 'Ajouter tous les autres ingrédients.', 'Cuire 8 min / 90 °C / vit. 4.', 'Verser dans des ramequins et laisser refroidir au frais 2 h.']),
+      mk('t10', 'Houmous express', '5 min', 'green', ['1 boîte de pois chiches', '2 c. à s. de tahini', '1 citron', '1 gousse d’ail', '3 c. à s. d’huile d’olive', 'Cumin'], ['Hacher l’ail 3 s / vit. 7.', 'Ajouter pois chiches égouttés, tahini, jus de citron, huile, cumin et 3 c. à s. d’eau.', 'Mixer 1 min / vit. 6, racler les parois et mixer encore 30 s.']),
+      mk('t11', 'Bolognaise mijotée', '35 min', 'tomato', ['500 g de bœuf haché', '1 oignon', '1 carotte', '1 branche de céleri', '1 boîte de tomates concassées', '2 c. à s. de concentré de tomate', '400 g de spaghettis'], ['Hacher oignon, carotte et céleri 5 s / vit. 5, rissoler 3 min / 120 °C / vit. 1.', 'Ajouter la viande, cuire 5 min / 100 °C / sens inverse / vit. 1.', 'Ajouter tomates et concentré, mijoter 20 min / 100 °C / sens inverse / vit. 1, sans le gobelet.', 'Servir sur les spaghettis cuits à part.']),
+      // —— Air fryer ——
+      mk('a1', 'Frites maison croustillantes', '25 min', 'cream', ['1 kg de pommes de terre', '1 c. à s. d’huile', 'Sel, paprika'], ['Couper les pommes de terre en frites, les rincer et bien les sécher.', 'Mélanger avec l’huile et le paprika.', 'Cuire 20 min à 200 °C en secouant le panier toutes les 5 min.', 'Saler à la sortie.']),
+      mk('a2', 'Pilons de poulet croustillants', '30 min', 'curry', ['8 pilons de poulet', '2 c. à s. d’huile', '1 c. à c. de paprika fumé', 'Ail en poudre, herbes de Provence'], ['Mélanger l’huile et les épices, en enrober les pilons.', 'Les disposer sans les superposer dans le panier.', 'Cuire 25 min à 190 °C en les retournant à mi-cuisson.']),
+      mk('a3', 'Saumon laqué miel-soja', '15 min', 'fish', ['4 pavés de saumon', '2 c. à s. de sauce soja', '1 c. à s. de miel', 'Sésame', 'Riz pour servir'], ['Mélanger soja et miel, badigeonner le saumon.', 'Cuire 9 à 10 min à 190 °C, peau en dessous.', 'Parsemer de sésame, servir avec du riz.']),
+      mk('a4', 'Légumes rôtis aux herbes', '20 min', 'green', ['2 courgettes', '1 poivron', '1 oignon rouge', '200 g de champignons', '2 c. à s. d’huile d’olive', 'Herbes de Provence'], ['Couper les légumes en morceaux de même taille.', 'Mélanger avec l’huile, les herbes, sel et poivre.', 'Cuire 15 min à 200 °C en secouant à mi-cuisson.']),
+      mk('a5', 'Falafels', '20 min', 'green', ['1 boîte de pois chiches', '1 oignon', '1 bouquet de persil', '2 c. à s. de farine', '1 c. à c. de cumin', 'Sauce yaourt pour servir'], ['Mixer pois chiches égouttés, oignon, persil, farine et cumin.', 'Former des boulettes un peu aplaties, les huiler légèrement.', 'Cuire 12 min à 190 °C en les retournant à mi-cuisson.']),
+      mk('a6', 'Nuggets maison', '20 min', 'curry', ['500 g de blancs de poulet', '1 œuf', '80 g de chapelure', '30 g de parmesan râpé'], ['Couper le poulet en morceaux.', 'Les passer dans l’œuf battu puis dans la chapelure mélangée au parmesan.', 'Vaporiser un peu d’huile, cuire 12 min à 200 °C en les retournant à mi-cuisson.']),
+      mk('a7', 'Patates douces rôties', '25 min', 'curry', ['3 patates douces', '1 c. à s. d’huile', '1 c. à c. de cumin', 'Fleur de sel'], ['Couper les patates douces en quartiers.', 'Mélanger avec l’huile et le cumin.', 'Cuire 18 à 20 min à 200 °C en secouant à mi-cuisson.']),
+      mk('a8', 'Brochettes de poulet au citron', '20 min', 'curry', ['600 g de blancs de poulet', '1 citron', '2 c. à s. d’huile d’olive', '1 poivron', 'Thym'], ['Mariner le poulet en cubes avec citron, huile et thym (15 min si possible).', 'Monter les brochettes en alternant avec le poivron.', 'Cuire 12 à 14 min à 200 °C en les retournant à mi-cuisson.']),
+      mk('a9', 'Pommes rôties à la cannelle', '15 min', 'berry', ['4 pommes', '1 c. à s. de beurre fondu', '1 c. à s. de sucre roux', 'Cannelle'], ['Couper les pommes en quartiers épais.', 'Mélanger avec le beurre, le sucre et la cannelle.', 'Cuire 10 à 12 min à 180 °C. Délicieux avec une boule de glace vanille.']),
+      mk('a10', 'Gnocchis croustillants au parmesan', '15 min', 'pasta', ['500 g de gnocchis frais', '1 c. à s. d’huile d’olive', '30 g de parmesan', 'Sauce tomate pour servir'], ['Mélanger les gnocchis avec l’huile (sans les cuire avant).', 'Cuire 12 min à 200 °C en secouant 2 fois.', 'Parsemer de parmesan, servir avec la sauce tomate chaude.']),
+      mk('a11', 'Courgettes panées', '15 min', 'green', ['2 courgettes', '1 œuf', '60 g de chapelure', '30 g de parmesan', 'Sauce au fromage blanc'], ['Couper les courgettes en bâtonnets.', 'Les passer dans l’œuf puis dans la chapelure au parmesan.', 'Vaporiser un peu d’huile, cuire 10 min à 200 °C en les retournant à mi-cuisson.']),
       mk('x10', 'Velouté de carottes', '30 min', 'soup', ['1 kg de carottes', '1 pomme de terre', '1 oignon', 'Cumin'], ['Éplucher et couper les légumes.', 'Cuire 20 min dans 1 L de bouillon.', 'Mixer avec une pincée de cumin.'])
     ].forEach((m) => { this.meals[m.id] = m; });
-    const VEG = { m1: 1, s1: 1, m5: 1, s7: 1, x1: 1, x3: 1, x4: 1, x5: 1, x6: 1, x7: 1, x8: 1, x10: 1 };
-    const USES = { x1: ['courgette', 'crème'], x2: ['riz', 'jambon', 'petits pois'], x3: ['banane'], x4: ['pain'], x7: ['lentilles'], x8: ['jambon', 'mozzarella', 'yaourt'] };
-    Object.keys(this.meals).forEach((id) => { const m = this.meals[id]; m.veg = !!VEG[id]; m.quick = this.stepDur(m.time) <= 1800; m.uses = USES[id] || []; });
+    const VEG = { m1: 1, s1: 1, m5: 1, s7: 1, x1: 1, x3: 1, x4: 1, x5: 1, x6: 1, x7: 1, x8: 1, x10: 1, t1: 1, t2: 1, t4: 1, t5: 1, t7: 1, t8: 1, t9: 1, t10: 1, a1: 1, a4: 1, a5: 1, a7: 1, a9: 1, a10: 1, a11: 1 };
+    const SWEET = { x3: 1, t9: 1, a9: 1, t10: 1 }; // desserts et à-côtés : pas proposés comme repas par les menus auto
+    const USES = { t2: ['potimarron', 'crème'], t5: ['épinards', 'pois chiches'], t8: ['pommes de terre'], a4: ['courgette', 'poivron', 'champignons'], a9: ['pomme'], a11: ['courgette'], x1: ['courgette', 'crème'], x2: ['riz', 'jambon', 'petits pois'], x3: ['banane'], x4: ['pain'], x7: ['lentilles'], x8: ['jambon', 'mozzarella', 'yaourt'] };
+    Object.keys(this.meals).forEach((id) => { const m = this.meals[id]; m.veg = !!VEG[id]; m.quick = this.stepDur(m.time) <= 1800; m.uses = USES[id] || []; m.cat = id[0] === 't' && /^t\d+$/.test(id) ? 'thermomix' : /^a\d+$/.test(id) ? 'airfryer' : 'classique'; m.side = !!SWEET[id]; });
     const plan = {};
     this.days.forEach((d, i) => { plan[i + 'm'] = d.midi.id; plan[i + 's'] = d.soir.id; });
     Object.assign(this.state, {
@@ -1563,7 +1598,7 @@ class Component extends DCLogic {
     const st = this.state;
     const P = this.getP();
     const plan = Object.assign({}, P.plan);
-    const all = Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none);
+    const all = Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none && !m.side && (st.genTmx !== false || m.cat !== 'thermomix') && (st.genAir !== false || m.cat !== 'airfryer'));
     const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
     const used = {};
     Object.keys(P.locked).forEach((k) => { if (P.locked[k]) used[plan[k]] = true; });
@@ -1745,7 +1780,7 @@ class Component extends DCLogic {
       m[r.id] = {
         id: r.id, t: r.t || 'Sans titre', time: r.time || '', ing: r.ing || [], steps: r.steps || [], serv: r.serv || 4,
         c: p[0], c2: p[1], c3: p[2], bg: p[3], pal: r.pal || 'cream', veg: !!r.veg, quick: this.stepDur(r.time || '') <= 1800 && !!r.time,
-        uses: base ? base.uses : [], own: !base, photo: r.photo || 0
+        uses: base ? base.uses : [], own: !base, photo: r.photo || 0, cat: r.cat || (base ? base.cat : 'classique'), side: base ? base.side : false
       };
     });
     m.none = { id: 'none', t: 'À choisir', time: '', ing: [], steps: [], serv: 4, c: '#D5DCD9', c2: '#C2CBC7', c3: '#AFBAB5', bg: '#E6EBE9', veg: false, quick: true, uses: [], none: true };
@@ -1774,7 +1809,7 @@ class Component extends DCLogic {
     this.setState({
       editR: { id: nid, isNew: !r || r.none, own: !r || r.none || !!r.own, t: r && !r.none ? r.t : '', time: r && !r.none ? r.time : '', serv: r && !r.none ? (r.serv || 4) : 4,
         veg: r && !r.none ? !!r.veg : false, pal: r && !r.none ? (r.pal || 'cream') : 'cream', ing: r && !r.none ? r.ing.join('\n') : '', steps: r && !r.none ? r.steps.join('\n') : '',
-        photo: r && !r.none ? (r.photo || 0) : 0, paste: '', pasteOpen: false, del: false },
+        photo: r && !r.none ? (r.photo || 0) : 0, cat: r && !r.none ? (r.cat || 'classique') : (this.state.pickCat === 'thermomix' || this.state.pickCat === 'airfryer' ? this.state.pickCat : 'classique'), paste: '', pasteOpen: false, del: false },
       pickOpen: false
     });
   }
@@ -1823,7 +1858,7 @@ class Component extends DCLogic {
     const t = (e.t || '').trim();
     if (!t) { this.toastMsg('Donnez un nom à la recette'); return; }
     const lines = (s) => String(s || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-    const rec = { id: e.id, t, time: (e.time || '').trim(), serv: e.serv || 4, veg: !!e.veg, pal: e.pal || 'cream', ing: lines(e.ing), steps: lines(e.steps) };
+    const rec = { id: e.id, t, time: (e.time || '').trim(), serv: e.serv || 4, veg: !!e.veg, pal: e.pal || 'cream', ing: lines(e.ing), steps: lines(e.steps), cat: e.cat || 'classique' };
     if (e.photo) rec.photo = e.photo;
     const list = (this.state.myRecipes || []).filter((x) => x.id !== e.id).concat([rec]);
     const patch = { myRecipes: list, editR: null };
@@ -2364,8 +2399,11 @@ class Component extends DCLogic {
     const usualList = freqList.length >= 3 ? freqList : ['Pain', 'Lait', 'Œufs', 'Café', 'Jambon', 'Fromage râpé'];
     const allRecipes = Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none).sort((a, b) => a.t.localeCompare(b.t, 'fr'));
     const pq = (st.pickQ || '').toLowerCase().trim();
+    const pc = st.pickCat || '';
+    const CATL = { thermomix: 'Thermomix', airfryer: 'Air fryer' };
     const pickList = allRecipes.filter((m) => !pq || m.t.toLowerCase().indexOf(pq) >= 0 || m.ing.join(' ').toLowerCase().indexOf(pq) >= 0)
-      .map((m) => ({ id: m.id, t: m.t, time: m.time || '—', veg: m.veg, own: m.own, img: m.img, noImg: m.noImg, c: m.c, c2: m.c2, c3: m.c3, bg: m.bg, pick: () => this.pickRecipe(m.id) }));
+      .filter((m) => !pc || (pc === 'perso' ? m.own : (m.cat || 'classique') === pc))
+      .map((m) => ({ id: m.id, t: m.t, time: m.time || '—', veg: m.veg, own: m.own, catL: CATL[m.cat] || '', hasCat: !!CATL[m.cat], img: m.img, noImg: m.noImg, c: m.c, c2: m.c2, c3: m.c3, bg: m.bg, pick: () => this.pickRecipe(m.id) }));
     const buyStyle = (ok) => 'height:40px;padding:0 12px;border-radius:12px;font-weight:600;font-size:13px;border:0;' + (ok ? 'background:' + th.accent + ';color:#17262C' : 'background:' + th.soft + ';color:' + th.muted + ';opacity:0.55');
     const shopMembers = st.members.map((m) => {
       const b = this.badgesOf(m);
@@ -2600,6 +2638,10 @@ class Component extends DCLogic {
       hasSlot: !!st.slot, editRecipe: () => this.openEditor(this.state.recipe), canEdit: !!(r && !r.none),
       pickOpen: st.pickOpen, closePick: () => this.setState({ pickOpen: false, pickSlot: null }),
       pickQ: st.pickQ, onPickQ: (e) => this.setState({ pickQ: e.target.value }), pickList, noPick: !pickList.length,
+      pickCats: [['', 'Toutes'], ['classique', 'Classiques'], ['thermomix', 'Thermomix'], ['airfryer', 'Air fryer'], ['perso', 'Mes recettes']].map(([k, l]) => ({ label: l, pick: () => this.setState({ pickCat: k }), style: 'height:38px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;border:0;flex-shrink:0;' + (pc === k ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text) })),
+      eCats: [['classique', 'Classique'], ['thermomix', 'Thermomix'], ['airfryer', 'Air fryer']].map(([k, l]) => ({ label: l, pick: () => this.editSet({ cat: k }), style: 'height:38px;padding:0 12px;border-radius:12px;font-weight:600;font-size:13px;border:0;' + (((er && er.cat) || 'classique') === k ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text) })),
+      genTmxTrack: track(st.genTmx !== false), genTmxPressed: st.genTmx !== false ? 'true' : 'false', toggleGenTmx: () => this.setState({ genTmx: this.state.genTmx === false }),
+      genAirTrack: track(st.genAir !== false), genAirPressed: st.genAir !== false ? 'true' : 'false', toggleGenAir: () => this.setState({ genAir: this.state.genAir === false }),
       pickTitle: st.pickSlot ? 'Choisir le repas' : 'Toutes les recettes', pickSub: allRecipes.length + ' recettes' + (st.pickSlot ? ' · touchez pour mettre au menu' : ''),
       pickNew: () => this.openEditor(null), openNewRecipe: () => this.openEditor(null),
       editOpen: !!er, eTitle: er ? (er.isNew ? 'Nouvelle recette' : 'Modifier la recette') : '',
