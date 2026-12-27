@@ -70,7 +70,7 @@
         <h2 style="flex:1">{{c.name}}</h2><span class="mut">{{c.left}}</span>
       </div>
       <sc-for list="{{c.items}}" as="it" hint-placeholder-count="4">
-        <button onClick="{{it.toggle}}" style="display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:transparent;padding:4px 2px;text-align:left;color:var(--text)">
+        <button onClick="{{it.toggle}}" oncontextmenu="{{it.menu}}" style="-webkit-touch-callout:none;user-select:none;display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:transparent;padding:4px 2px;text-align:left;color:var(--text)">
           <span style="{{it.box}}"><sc-if value="{{it.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if></span>
           <span style="flex:1;min-width:0"><span style="{{it.textStyle}}">{{it.label}}</span><sc-if value="{{it.tag}}" hint-placeholder-val="{{false}}"><span style="display:block;font-size:11px;color:var(--muted)">pour : {{it.tag}}</span></sc-if></span>
           <span class="mut">{{it.qty}}</span>
@@ -567,6 +567,16 @@
       </div>
     </sc-for>
     <sc-if value="{{hasRedeemed}}" hint-placeholder-val="{{false}}"><div class="lbl">DERNIERS ÉCHANGES</div><sc-for list="{{redeemedList}}" as="g" hint-placeholder-count="3"><div class="row" style="justify-content:space-between;font-size:14px"><span>{{g.text}}</span><span class="mut">−{{g.cost}} ★</span></div></sc-for></sc-if>
+  </div>
+</sc-if>
+
+<sc-if value="{{moveOpen}}" hint-placeholder-val="{{false}}">
+  <button class="scrim" onClick="{{closeMove}}" aria-label="Fermer"></button>
+  <div class="sheet">
+    <h2 style="font-family:Outfit,sans-serif;font-size:20px;margin:0;font-weight:600">Ranger « {{moveLabel}} » dans…</h2>
+    <div class="mut">L'app s'en souviendra pour la prochaine fois.</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><sc-for list="{{moveCats}}" as="c" hint-placeholder-count="8"><button onClick="{{c.pick}}" style="{{c.style}}"><span style="{{c.dot}}"></span>{{c.label}}</button></sc-for></div>
+    <button onClick="{{closeMove}}" class="btn btn-s">Annuler</button>
   </div>
 </sc-if>
 

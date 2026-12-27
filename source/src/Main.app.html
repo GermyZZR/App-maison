@@ -256,7 +256,7 @@ main > *{animation:fadeUp .35s ease both}
           <span style="font-size:13px;color:{{th.muted}};font-weight:600">{{c.left}}</span>
         </div>
         <sc-for list="{{c.items}}" as="it" hint-placeholder-count="5">
-          <button onClick="{{it.toggle}}" style="display:flex;align-items:center;gap:10px;min-height:46px;border:0;border-radius:14px;background:transparent;padding:6px 8px;text-align:left;color:{{th.text}}">
+          <button onClick="{{it.toggle}}" oncontextmenu="{{it.menu}}" style="-webkit-touch-callout:none;user-select:none;display:flex;align-items:center;gap:10px;min-height:46px;border:0;border-radius:14px;background:transparent;padding:6px 8px;text-align:left;color:{{th.text}}">
             <span style="{{it.box}}"><sc-if value="{{it.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if></span>
             <span style="flex:1;min-width:0"><span style="{{it.textStyle}}">{{it.label}}</span><sc-if value="{{it.tag}}" hint-placeholder-val="{{false}}"><span style="display:block;font-size:11px;color:{{th.muted}}">pour : {{it.tag}}</span></sc-if></span>
             <span style="font-size:13px;color:{{th.muted}}">{{it.qty}}</span>
@@ -1114,11 +1114,20 @@ main > *{animation:fadeUp .35s ease both}
     </sc-if>
   </div>
 </sc-if>
+<sc-if value="{{moveOpen}}" hint-placeholder-val="{{false}}">
+  <button onClick="{{closeMove}}" aria-label="Fermer" style="position:absolute;top:0;right:0;bottom:0;left:0;border:0;background:rgba(23,38,43,0.5)"></button>
+  <div class="popA" style="position:absolute;left:50%;top:120px;margin-left:-260px;width:520px;background:{{th.card}};color:{{th.text}};border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-family:Outfit,sans-serif;font-size:22px;margin:0;font-weight:600">Ranger « {{moveLabel}} » dans…</h2>
+    <div style="font-size:13px;color:{{th.muted}}">L'app s'en souviendra pour la prochaine fois, sur tous les appareils.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{moveCats}}" as="c" hint-placeholder-count="8"><button onClick="{{c.pick}}" style="{{c.style}}"><span style="{{c.dot}}"></span>{{c.label}}</button></sc-for></div>
+    <button onClick="{{closeMove}}" style="height:44px;border:0;border-radius:14px;background:transparent;color:{{th.muted}};font-weight:600">Annuler</button>
+  </div>
+</sc-if>
 <sc-if value="{{aisleOpen}}" hint-placeholder-val="{{false}}">
   <button onClick="{{closeAisles}}" aria-label="Fermer" style="position:absolute;inset:0;border:0;background:rgba(23,38,43,0.5)"></button>
   <div class="popA" style="position:absolute;left:50%;top:60px;margin-left:-250px;width:500px;background:{{th.card}};color:{{th.text}};border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:8px">
     <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">Ordre des rayons</h2>
-    <div style="font-size:13px;color:{{th.muted}};margin-bottom:4px">Rangez les rayons dans l'ordre de votre magasin : la liste suivra votre parcours.</div>
+    <div style="font-size:13px;color:{{th.muted}};margin-bottom:4px">Rangez les rayons dans l'ordre de votre magasin : la liste suivra votre parcours. Astuce : un appui long sur un article permet de le changer de rayon.</div>
     <sc-for list="{{aisleRows}}" as="a" hint-placeholder-count="8">
       <div style="display:flex;align-items:center;gap:10px;min-height:50px">
         <span style="width:26px;font-weight:700;color:{{th.muted}}">{{a.n}}</span>
@@ -1349,6 +1358,12 @@ class Component extends DCLogic {
     ];
   }
   componentDidMount() {
+    // reclasse une fois les articles déjà dans la liste avec les nouvelles règles (yaourts, marques…)
+    if (this.state.catV !== 2) {
+      const done = this.state.checked || {};
+      const extra = (this.state.extra || []).map((x) => (done[x.id] ? x : Object.assign({}, x, { cat: this.classify(x.label) })));
+      this.setState({ extra, catV: 2 });
+    }
     this.lastAct = Date.now();
     this.onAct = () => { this.lastAct = Date.now(); };
     ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, this.onAct, true));
@@ -1971,8 +1986,23 @@ class Component extends DCLogic {
     this.party();
     this.toastMsg(m.name + ' a gagné : ' + rw.label + ' !');
   }
+  catKey(label) { return this.parseIng(label).key.split('|')[0]; }
   classify(label) {
+    // 1) ce que la famille a déjà rangé à la main
+    const learned = (this.state.catMap || {})[this.catKey(label)];
+    if (learned) return learned;
     const l = ' ' + String(label || '').toLowerCase() + ' ';
+    // 2) produits et marques connus, prioritaires (« Yaos citron » est un yaourt, pas un citron)
+    const P = [
+      ['cr', /yaourts?|yahourts?|yaourth|yogh?ourts?|\byaos\b|\byop\b|danette|activia|actimel|danonino|petits? suisses?|gervais|fromage blanc|faisselle|skyr|kéfir|flan|liégeois|crème dessert|mousse au chocolat|perle de lait|la laitière|panna cotta|riz au lait|kiri|babybel|vache qui rit|st môret|saint môret|philadelphia|boursin|caprice des dieux|président|elle ?& ?vire|bridel|lactel|candia|compote(?:s)? (?:au rayon )?frais/],
+      ['sur', /picard|magnum|cornetto|carte d'or|carte d’or|ben ?& ?jerry|häagen|haagen|esquimau|bâtonnets? glacés?|pizza surgelée|poêlée/],
+      ['boi', /evian|vittel|volvic|cristaline|badoit|perrier|san pellegrino|oasis|ice tea|orangina|schweppes|fanta|sprite|pepsi|red bull|capri-?sun|tropicana|pago|champagne|cidre|rosé|apéritif/],
+      ['mai', /sopalin|lotus|okay|tempo|kleenex|fairy|mir\b|ajax|cif\b|sun\b|skip|ariel|le chat|dash|finish|harpic|canard wc|colgate|signal|oral-?b|pampers|huggies|nivea|dove|sanex|tahiti|essuie-tout|papier toilette|sac(?:s)? poubelle|film alimentaire|aluminium|lingettes/],
+      ['epi', /nutella|kinder|pom'?potes?|pom’potes?|compotes?|bn\b|prince|petit beurre|granola|muesli|corn flakes|chocapic|tartines? craquantes?|biscottes|crackers|apéricube|curly|pringles|knacki|bonduelle|panzani|barilla|lustucru|uncle ben|maggi|knorr|amora|heinz|benedicta|ricoré|nesquik|banania|nescafé|lipton/],
+      ['bou', /herta|fleury michon|knacki|cordon bleu|nuggets|aiguillettes|escalope|paupiette|blanc de poulet|filet mignon|côtelette|entrecôte|bavette|magret|surimi/],
+      ['pain', /pain de mie|harrys|harry's|pains? au lait|pains? au chocolat|chocolatines?|pitas?|wraps?/]
+    ];
+    for (const [cat, re] of P) if (re.test(l)) return cat;
     const R = [
       ['epi', /lait de coco|lait d'amande|lait d’avoine|sauce|coulis|bouillon|conserve|en boîte|boîtes? de|farine|sucre|riz|pâtes\b|spaghetti|lentilles|semoule|quinoa|huile|vinaigre|moutarde|ketchup|mayonnaise|épice|curry|cumin|sel\b|poivre|levure|chocolat|céréales|biscuit|confiture|nutella|miel|café|thé |galettes? de blé|tortilla|chips|haricots rouges|pois chiches|lait de|soja/],
       ['sur', /surgel|glace\b|glaces\b|frites|petits pois surgelés/],
@@ -1985,6 +2015,14 @@ class Component extends DCLogic {
     ];
     for (const [cat, re] of R) if (re.test(l)) return cat;
     return 'epi';
+  }
+  setItemCat(id, cat) {
+    const it = (this.state.extra || []).find((x) => x.id === id); if (!it) return;
+    const k = this.catKey(it.label), done = this.state.checked || {};
+    const extra = this.state.extra.map((x) => (x.id === id || (!done[x.id] && this.catKey(x.label) === k) ? Object.assign({}, x, { cat }) : x));
+    const name = (this.cats.find((c) => c.id === cat) || {}).name || '';
+    this.setState({ extra, catMap: Object.assign({}, this.state.catMap || {}, { [k]: cat }), moveItem: null });
+    this.chime('tick'); this.toastMsg('Rangé dans « ' + name + ' » : l’app s’en souviendra');
   }
   orderedCats() {
     const order = this.state.aisles || [];
@@ -2285,6 +2323,7 @@ class Component extends DCLogic {
     mem.all = { id: 'all', name: 'Famille', initial: 'F', color: '#8A979A', tint: '#E3E7E6' };
 
     const genCls = st.gen % 2 ? 'popA' : 'popB';
+    const mvIt = st.moveItem ? (st.extra || []).find((x) => x.id === st.moveItem) : null;
     const lockStyle = (on) => 'position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:12px;border:0;padding:0;display:flex;align-items:center;justify-content:center;' + (on ? 'background:' + th.primary + ';color:#fff' : 'background:rgba(255,255,255,0.8);color:#17262C;opacity:0.75');
     const mOff = st.tab === 'repas' ? (st.mealWeek || 0) : 0;
     const MP = this.getP(mOff);
@@ -2331,6 +2370,7 @@ class Component extends DCLogic {
         return Object.assign({ tag: '' }, it, {
           done,
           toggle: () => this.toggleItem(it.id),
+          menu: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ moveItem: it.id }); },
           box: 'width:24px;height:24px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;' + (done ? 'background:' + c.color : 'border:2px solid #C5D0CD'),
           textStyle: 'font-size:15px;font-weight:500;' + (done ? 'text-decoration:line-through;color:#8A979A' : '')
         });
@@ -2724,6 +2764,8 @@ class Component extends DCLogic {
       taskDayChips: [{ label: 'Tous les jours', i: -1 }].concat(DL.map((l, i) => ({ label: l, i }))).map((d) => ({ label: d.label, style: chip(d.i < 0 ? !(st.newTaskDays || []).length : (st.newTaskDays || []).indexOf(d.i) >= 0) + (d.i < 0 ? '' : ';width:40px;padding:0'),
         pick: () => { if (d.i < 0) { this.setState({ newTaskDays: [] }); return; } const cur = (this.state.newTaskDays || []).slice(); const k = cur.indexOf(d.i); if (k >= 0) cur.splice(k, 1); else cur.push(d.i); this.setState({ newTaskDays: cur.sort() }); } })),
       aisleOpen: st.aisleOpen, openAisles: set('aisleOpen', true), closeAisles: set('aisleOpen', false), aisleRows,
+      moveOpen: !!mvIt, moveLabel: mvIt ? mvIt.label : '', closeMove: () => this.setState({ moveItem: null }),
+      moveCats: this.orderedCats().map((c) => ({ label: c.name, pick: () => this.setItemCat(st.moveItem, c.id), style: 'height:48px;padding:0 16px;border-radius:14px;font-weight:600;font-size:15px;border:0;display:flex;align-items:center;gap:8px;' + (mvIt && mvIt.cat === c.id ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text), dot: 'width:10px;height:10px;border-radius:50%;background:' + c.color })),
       voiceAdd: () => this.voiceAdd(), listening2: st.listening2,
       micAddStyle: 'width:52px;height:52px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;' + (st.listening2 ? 'background:' + th.accent + ';color:#17262C' : 'background:' + th.card + ';color:' + th.text),
       exportBackup: () => this.exportBackup(), importBackup: (e) => this.importBackup(e),
