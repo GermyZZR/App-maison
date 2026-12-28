@@ -87,7 +87,7 @@ index = f'''<!doctype html>
 <link rel="stylesheet" href="fonts.css">
 <style>
 html,body{{margin:0;height:100%;background:#17262B;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}}
-#stage{{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}}
+#stage{{position:absolute;left:50%;top:50%;width:var(--w,1280px);height:800px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}}
 input{{-webkit-user-select:text;user-select:text}}
 input,label,section > *,.popA > *{{flex-shrink:0}}
 .toast{{pointer-events:none}}

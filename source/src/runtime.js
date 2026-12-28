@@ -242,15 +242,26 @@ window.__releaseWake = () => { const w = wakeSentinel; wakeSentinel = null; wind
 addEventListener('pointerdown', () => { if (!wakeSentinel) keepAwake(); }, true);
 
 // ---------- Mise à l'échelle 1280×800 ----------
+// La version tablette est dessinée en 800 px de haut ; sa largeur s'étire pour remplir l'écran
+// (ex. onglet Chrome avec barre d'adresse : écran plus « large » que 16:10), entre 1280 et 1600 px.
 function fit() {
-  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
+  const W = window.innerWidth, H = window.innerHeight;
+  const w = Math.max(1280, Math.min(1600, Math.round(800 * W / H)));
+  const s = Math.min(W / w, H / 800);
   document.documentElement.style.setProperty('--s', String(s));
+  document.documentElement.style.setProperty('--w', w + 'px');
 }
 
 export function boot(h, render, Component, tplTablet, tplPhone, seasonExtras, phoneExtras, createSync) {
   const trees = { t: parseTemplate(tplTablet), p: parseTemplate(tplPhone) };
   const stage = document.getElementById('stage');
-  const isPhone = () => Math.min(window.innerWidth, window.innerHeight) < 560;
+  // Téléphone : petit écran, ou tablette en portrait. Une tablette en paysage garde toujours la version tablette,
+  // même quand la barre d'adresse de Chrome réduit la hauteur disponible.
+  const isPhone = () => {
+    const short = Math.min(screen.width || 0, screen.height || 0) || Math.min(window.innerWidth, window.innerHeight);
+    if (short < 520) return true;               // vrai téléphone
+    return window.innerWidth < 860;             // tablette en portrait
+  };
   let phone = isPhone();
   window.__isPhone = phone;
   document.documentElement.classList.toggle('phone', phone);
