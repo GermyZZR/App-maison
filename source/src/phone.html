@@ -488,17 +488,20 @@
 
 <sc-if value="{{addEvt}}" hint-placeholder-val="{{false}}">
   <button class="scrim" onClick="{{closeAddEvt}}" aria-label="Fermer"></button>
-  <div class="sheet">
-    <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">Nouvel événement</h2>
-    <label for="p-evt" class="sr">Quoi ?</label>
-    <input id="p-evt" class="inp" style="flex:none" value="{{evtTitle}}" onChange="{{onEvtTitle}}" placeholder="Dentiste, anniversaire…">
-    <div class="lbl">JOUR</div>
-    <div class="row" style="gap:5px;flex-wrap:wrap"><sc-for list="{{evtDays}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" aria-label="{{c.full}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
-    <div class="row"><label for="p-time" class="lbl" style="width:60px">HEURE</label><input id="p-time" type="time" value="{{evtTime}}" onChange="{{onEvtTime}}" class="inp" style="flex:none;width:140px"></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><button onClick="{{evtOnce}}" style="{{evtOnceStyle}}">Une fois</button><button onClick="{{evtWeekly}}" style="{{evtWeeklyStyle}}">Chaque semaine</button></div>
+  <div class="sheet" style="max-height:88vh;overflow:auto">
+    <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">{{evtFormTitle}}</h2>
+    <input id="p-evt" class="inp" style="flex:none" value="{{evtTitle}}" onChange="{{onEvtTitle}}" placeholder="Quoi ? Dentiste, anniversaire…">
+    <input class="inp" style="flex:none" value="{{evtPlace}}" onChange="{{onEvtPlace}}" placeholder="Où ? (facultatif)">
+    <div class="row" style="gap:8px"><span class="lbl" style="width:60px">DATE</span><input type="date" value="{{evtDate}}" onChange="{{onEvtDate}}" aria-label="Date de début" class="inp" style="flex:1"></div>
+    <div class="row" style="gap:8px"><span class="lbl" style="width:60px;font-size:10px">JUSQU'AU</span><input type="date" value="{{evtEnd}}" onChange="{{onEvtEnd}}" aria-label="Date de fin (plusieurs jours)" class="inp" style="flex:1"></div>
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">Journée entière</span><button onClick="{{toggleEvtAll}}" aria-label="Journée entière" aria-pressed="{{evtAllPressed}}" style="{{evtAllTrack}}"><span class="knob"></span></button></div>
+    <sc-if value="{{evtHasTime}}" hint-placeholder-val="{{true}}"><div class="row"><label for="p-time" class="lbl" style="width:60px">HEURE</label><input id="p-time" type="time" value="{{evtTime}}" onChange="{{onEvtTime}}" class="inp" style="flex:none;width:140px"></div></sc-if>
+    <div class="lbl">RÉPÉTER</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{evtReps}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+    <sc-if value="{{evtHasRep}}" hint-placeholder-val="{{false}}"><div class="row" style="gap:8px"><span class="lbl" style="width:60px">FIN</span><input type="date" value="{{evtUntil}}" onChange="{{onEvtUntil}}" aria-label="Fin de la répétition" class="inp" style="flex:1"></div></sc-if>
     <div class="lbl">POUR</div>
     <div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{evtWho}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.name}}</button></sc-for></div>
-    <div class="row"><button onClick="{{closeAddEvt}}" class="btn btn-s" style="flex:1">Annuler</button><button onClick="{{saveEvt}}" class="btn btn-p" style="flex:2">Ajouter</button></div>
+    <div class="row"><sc-if value="{{evtEditing}}" hint-placeholder-val="{{false}}"><button onClick="{{deleteEditing}}" class="btn btn-s" style="color:#B3261E">Supprimer</button></sc-if><button onClick="{{closeAddEvt}}" class="btn btn-s" style="flex:1">Annuler</button><button onClick="{{saveEvt}}" class="btn btn-p" style="flex:2">{{evtSaveLabel}}</button></div>
   </div>
 </sc-if>
 
@@ -508,7 +511,8 @@
     <div class="mut">{{evtSelWhen}}</div>
     <h2 style="font-family:Outfit,sans-serif;font-size:24px;margin:0;font-weight:600">{{evtSelTitle}}</h2>
     <div class="mut">{{evtSelInfo}}</div>
-    <div class="row"><button onClick="{{closeEvtSel}}" class="btn btn-s" style="flex:1">Fermer</button><sc-if value="{{evtCanDel}}" hint-placeholder-val="{{true}}"><button onClick="{{deleteEvt}}" class="btn" style="flex:1;background:#B3261E;color:#fff">Supprimer</button></sc-if></div>
+    <div class="row"><button onClick="{{closeEvtSel}}" class="btn btn-s" style="flex:1">Fermer</button><sc-if value="{{evtNotRep}}" hint-placeholder-val="{{true}}"><button onClick="{{deleteEvt}}" class="btn btn-s" style="flex:1;color:#B3261E">Supprimer</button></sc-if><sc-if value="{{evtCanEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{editEvt}}" class="btn btn-p" style="flex:1">Modifier</button></sc-if></div>
+    <sc-if value="{{evtIsRep}}" hint-placeholder-val="{{false}}"><div class="row"><button onClick="{{deleteOcc}}" class="btn btn-s" style="flex:1;color:#B3261E">Supprimer cette fois</button><button onClick="{{deleteEvt}}" class="btn" style="flex:1;background:#B3261E;color:#fff">Toute la série</button></div></sc-if>
   </div>
 </sc-if>
 

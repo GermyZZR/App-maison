@@ -899,30 +899,43 @@ main > *{animation:fadeUp .35s ease both}
 
 <sc-if value="{{addEvt}}" hint-placeholder-val="{{false}}">
   <button onClick="{{closeAddEvt}}" aria-label="Fermer" style="position:absolute;inset:0;border:0;background:rgba(23,38,43,0.5)"></button>
-  <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:540px;background:{{th.card}};color:{{th.text}};border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px">
-    <h2 style="font-family:Outfit,sans-serif;font-size:26px;margin:0;font-weight:600">Nouvel événement</h2>
-    <label for="evt-title" style="font-size:13px;font-weight:600;color:{{th.muted}}">Quoi ?</label>
-    <input id="evt-title" value="{{evtTitle}}" onChange="{{onEvtTitle}}" placeholder="Ex. : Dentiste, anniversaire…" style="height:52px;border:0;border-radius:16px;background:{{th.soft}};padding:0 18px;font-size:15px;color:{{th.text}}">
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <span style="width:64px;font-size:13px;font-weight:600;color:{{th.muted}}">Jour</span>
-      <sc-for list="{{evtDays}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" aria-label="{{c.full}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+  <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:620px;max-height:760px;overflow:auto;background:{{th.card}};color:{{th.text}};border-radius:28px;padding:24px 28px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-family:Outfit,sans-serif;font-size:26px;margin:0;font-weight:600">{{evtFormTitle}}</h2>
+    <div style="display:flex;gap:10px">
+      <input id="evt-title" value="{{evtTitle}}" onChange="{{onEvtTitle}}" placeholder="Quoi ? Dentiste, anniversaire…" style="flex:2;height:50px;border:0;border-radius:16px;background:{{th.soft}};padding:0 16px;font-size:15px;color:{{th.text}}">
+      <input value="{{evtPlace}}" onChange="{{onEvtPlace}}" placeholder="Où ? (facultatif)" style="flex:1;min-width:0;height:50px;border:0;border-radius:16px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}}">
     </div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <label for="evt-time" style="width:64px;font-size:13px;font-weight:600;color:{{th.muted}}">Heure</label>
-      <input id="evt-time" type="time" value="{{evtTime}}" onChange="{{onEvtTime}}" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}}">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="width:72px;font-size:13px;font-weight:600;color:{{th.muted}}">Date</span>
+      <input type="date" value="{{evtDate}}" onChange="{{onEvtDate}}" aria-label="Date de début" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 12px;font-size:15px;color:{{th.text}}">
+      <span style="font-size:13px;font-weight:600;color:{{th.muted}}">jusqu'au</span>
+      <input type="date" value="{{evtEnd}}" onChange="{{onEvtEnd}}" aria-label="Date de fin (plusieurs jours)" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 12px;font-size:15px;color:{{th.text}}">
+      <span style="font-size:12px;color:{{th.muted}}">(plusieurs jours, facultatif)</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="width:72px;font-size:13px;font-weight:600;color:{{th.muted}}">Journée</span>
+      <button onClick="{{toggleEvtAll}}" aria-label="Journée entière" aria-pressed="{{evtAllPressed}}" style="{{evtAllTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
+      <sc-if value="{{evtHasTime}}" hint-placeholder-val="{{true}}"><span style="font-size:13px;font-weight:600;color:{{th.muted}};margin-left:12px">Heure</span><input id="evt-time" type="time" value="{{evtTime}}" onChange="{{onEvtTime}}" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}}"></sc-if>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <span style="width:64px;font-size:13px;font-weight:600;color:{{th.muted}}">Répéter</span>
-      <button onClick="{{evtOnce}}" style="{{evtOnceStyle}}">Une seule fois</button>
-      <button onClick="{{evtWeekly}}" style="{{evtWeeklyStyle}}">Chaque semaine</button>
+      <span style="width:72px;font-size:13px;font-weight:600;color:{{th.muted}}">Répéter</span>
+      <sc-for list="{{evtReps}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
     </div>
+    <sc-if value="{{evtHasRep}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="width:72px;font-size:13px;font-weight:600;color:{{th.muted}}">Jusqu'au</span>
+        <input type="date" value="{{evtUntil}}" onChange="{{onEvtUntil}}" aria-label="Fin de la répétition" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 12px;font-size:15px;color:{{th.text}}">
+        <span style="font-size:12px;color:{{th.muted}}">vide = sans fin</span>
+      </div>
+    </sc-if>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <span style="width:64px;font-size:13px;font-weight:600;color:{{th.muted}}">Pour</span>
+      <span style="width:72px;font-size:13px;font-weight:600;color:{{th.muted}}">Pour</span>
       <sc-for list="{{evtWho}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.name}}</button></sc-for>
     </div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px">
+      <sc-if value="{{evtEditing}}" hint-placeholder-val="{{false}}"><button onClick="{{deleteEditing}}" style="height:52px;padding:0 18px;border:0;border-radius:16px;background:transparent;color:#B3261E;font-weight:700;margin-right:auto">Supprimer</button></sc-if>
       <button onClick="{{closeAddEvt}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.soft}};color:{{th.text}};font-weight:600">Annuler</button>
-      <button onClick="{{saveEvt}}" style="height:52px;padding:0 24px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">Ajouter à l'agenda</button>
+      <button onClick="{{saveEvt}}" style="height:52px;padding:0 24px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">{{evtSaveLabel}}</button>
     </div>
   </div>
 </sc-if>
@@ -969,8 +982,12 @@ main > *{animation:fadeUp .35s ease both}
     <div style="font-size:15px;color:{{th.muted}}">{{evtSelInfo}}</div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
       <button onClick="{{closeEvtSel}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:{{th.soft}};color:{{th.text}};font-weight:600">Fermer</button>
-      <sc-if value="{{evtCanDel}}" hint-placeholder-val="{{true}}"><button onClick="{{deleteEvt}}" style="height:52px;padding:0 20px;border:0;border-radius:16px;background:#B3261E;color:#FFFFFF;font-weight:600">Supprimer</button></sc-if>
+      <sc-if value="{{evtNotRep}}" hint-placeholder-val="{{true}}"><button onClick="{{deleteEvt}}" style="height:52px;padding:0 18px;border:0;border-radius:16px;background:transparent;color:#B3261E;font-weight:700">Supprimer</button></sc-if>
+      <sc-if value="{{evtCanEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{editEvt}}" style="height:52px;padding:0 22px;border:0;border-radius:16px;background:{{th.primary}};color:#FFFFFF;font-weight:600">Modifier</button></sc-if>
     </div>
+    <sc-if value="{{evtIsRep}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center"><span style="font-size:13px;color:{{th.muted}};margin-right:auto">Supprimer :</span><button onClick="{{deleteOcc}}" style="height:44px;padding:0 14px;border:0;border-radius:14px;background:{{th.soft}};color:#B3261E;font-weight:700">Cette fois seulement</button><button onClick="{{deleteEvt}}" style="height:44px;padding:0 14px;border:0;border-radius:14px;background:#B3261E;color:#FFFFFF;font-weight:700">Toute la série</button></div>
+    </sc-if>
   </div>
 </sc-if>
 
@@ -1715,14 +1732,59 @@ class Component extends DCLogic {
     const p = (n) => String(n).padStart(2, '0');
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
+  // Un événement : date (début), end (fin incluse, plusieurs jours), allDay, rep (day|week|2week|month|year), until, skip[]
+  // Les anciens événements « every » (chaque semaine, sans date) restent pris en charge.
+  occursOn(e, d) {
+    const iso = this.iso(d);
+    if (e.every && !e.rep) return (d.getDay() + 6) % 7 === e.day ? iso + '#0#0' : null;
+    if (!e.date) return null;
+    const st = this.parseD(e.date), span = e.end && e.end > e.date ? Math.round((this.parseD(e.end) - st) / 864e5) : 0;
+    for (let k = 0; k <= span; k++) {
+      const s = new Date(d.getFullYear(), d.getMonth(), d.getDate() - k), si = this.iso(s);
+      if (si < e.date || (e.until && si > e.until) || (e.skip && e.skip.indexOf(si) >= 0)) continue;
+      const diff = Math.round((s - st) / 864e5);
+      const ok = !e.rep ? diff === 0
+        : e.rep === 'day' ? true
+        : e.rep === 'week' ? diff % 7 === 0
+        : e.rep === '2week' ? diff % 14 === 0
+        : e.rep === 'month' ? s.getDate() === st.getDate()
+        : e.rep === 'year' ? s.getDate() === st.getDate() && s.getMonth() === st.getMonth() : false;
+      if (ok) return si + '#' + k + '#' + span;
+    }
+    return null;
+  }
+  normEvt(e) { const o = Object.assign({}, e); delete o.every; delete o.day; if (!o.rep) delete o.until; return o; }
+  openEvtForm(e, defDate) {
+    if (!e) { this.setState({ addEvt: true, evtEdit: null, evtTitle: '', evtPlace: '', evtTime: '18:00', evtDate: defDate || this.iso(new Date()), evtEnd: '', evtAll: false, evtRep: '', evtUntil: '', evtWho: 'all', evtSel: null }); return; }
+    // ancien événement hebdomadaire sans date : on l'ancre sur l'occurrence affichée
+    const date = e.date || this.state.evtSelOcc || this.iso(new Date());
+    this.setState({ addEvt: true, evtEdit: e.id, evtTitle: e.title, evtPlace: e.place || '', evtTime: e.time && /^\d/.test(e.time) ? e.time : '18:00', evtDate: date, evtEnd: e.end || '',
+      evtAll: !!e.allDay, evtRep: e.rep || (e.every ? 'week' : ''), evtUntil: e.until || '', evtWho: e.who || 'all', evtSel: null });
+  }
+  evtWhen(e, DN) {
+    const f = (v) => this.parseD(v).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const hour = e.allDay || !e.time || e.time === 'Journée' ? 'toute la journée' : 'à ' + e.time;
+    if (e.every && !e.rep) return 'Chaque ' + DN[e.day] + ' ' + hour;
+    const R = { day: 'Chaque jour', week: 'Chaque ' + (e.date ? DN[(this.parseD(e.date).getDay() + 6) % 7] : 'semaine'), '2week': 'Un ' + (e.date ? DN[(this.parseD(e.date).getDay() + 6) % 7] : 'jour') + ' sur deux', month: 'Chaque mois, le ' + (e.date ? this.parseD(e.date).getDate() : ''), year: 'Chaque année, le ' + (e.date ? this.parseD(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '') };
+    let s = e.rep ? R[e.rep] + ' ' + hour : (e.end ? 'Du ' + f(e.date) + ' au ' + f(e.end) : 'Le ' + f(e.date) + ' ' + hour);
+    if (e.rep && e.end) s += ', sur ' + (Math.round((this.parseD(e.end) - this.parseD(e.date)) / 864e5) + 1) + ' jours';
+    if (e.rep && e.until) s += ', jusqu’au ' + f(e.until);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  parseD(v) { const p = String(v).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
   eventsThisWeek(off) {
     const m = this.weekMonday(off);
-    const dates = [0, 1, 2, 3, 4, 5, 6].map((i) => this.iso(new Date(m.getFullYear(), m.getMonth(), m.getDate() + i)));
-    return (this.state.events || []).concat(this.state.extEvents || []).map((e) => {
-      if (e.every) return e;
-      const i = dates.indexOf(e.date);
-      return i >= 0 ? Object.assign({}, e, { day: i }) : null;
-    }).filter(Boolean);
+    const wd = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(m.getFullYear(), m.getMonth(), m.getDate() + i));
+    const out = [];
+    (this.state.events || []).concat(this.state.extEvents || []).forEach((e) => {
+      wd.forEach((d, i) => {
+        const o = this.occursOn(e, d); if (!o) return;
+        const [occ, k, span] = o.split('#'); const kk = +k, sp = +span;
+        const time = e.allDay || e.time === 'Journée' ? 'Journée' : kk === 0 ? (e.time || '') : 'Suite';
+        out.push(Object.assign({}, e, { day: i, occ: this.iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - kk)), time, sortT: time === 'Journée' || time === 'Suite' ? '00:00' : time, part: sp ? (kk + 1) + '/' + (sp + 1) : '' }));
+      });
+    });
+    return out;
   }
   slideCount() {
     const n = (this.state.photoUrls || []).length;
@@ -2410,8 +2472,8 @@ class Component extends DCLogic {
     const agLabel = 'Semaine du ' + agWd[0].getDate() + (agWd[0].getMonth() !== agWd[6].getMonth() ? ' ' + monthName(agWd[0]) : '') + ' au ' + agWd[6].getDate() + ' ' + monthName(agWd[6]) + (agWd[6].getFullYear() !== now.getFullYear() ? ' ' + agWd[6].getFullYear() : '');
     const agRel = agOff === 0 ? 'Cette semaine' : agOff === 1 ? 'Semaine prochaine' : agOff === -1 ? 'Semaine dernière' : agOff > 0 ? 'Dans ' + agOff + ' semaines' : 'Il y a ' + (-agOff) + ' semaines';
     const agMove = (n) => () => { this.setState({ agWeek: (this.state.agWeek || 0) + n, agDay: null }); this.chime && this.chime('tap'); };
-    const decorate = (e) => Object.assign({}, e, { pick: () => this.setState({ evtSel: e.id }), tint: mem[e.who].tint, color: mem[e.who].color, initial: mem[e.who].initial, sub: e.place || mem[e.who].name });
-    const byTime = (a, b) => (a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
+    const decorate = (e) => Object.assign({}, e, { pick: () => this.setState({ evtSel: e.id, evtSelOcc: e.occ }), title: e.title + (e.part ? ' (' + e.part + ')' : ''), tint: mem[e.who].tint, color: mem[e.who].color, initial: mem[e.who].initial, sub: e.place || mem[e.who].name });
+    const byTime = (a, b) => { const x = a.sortT || a.time, y = b.sortT || b.time; return x < y ? -1 : x > y ? 1 : 0; };
     const todayList = allEvents.filter((e) => e.day === todayIdx).sort(byTime).map(decorate);
     const agendaDays = this.days.map((d, i) => {
       const evs = agEvents.filter((e) => e.day === i && !st.hidden[e.who]).sort(byTime).map(decorate);
@@ -2575,10 +2637,17 @@ class Component extends DCLogic {
       },
       clearCart: () => { const c = this.state.checked; this.setState({ extra: this.state.extra.filter((x) => !c[x.id]), checked: {} }); this.chime('success'); this.toastMsg('Panier vidé'); },
       hasEvtSel: !!selE, evtSelTitle: selE ? selE.title : '',
-      evtSelWhen: selE ? (selE.every ? 'Chaque ' + DN[selE.day] : 'Le ' + new Date(selE.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) + ' à ' + selE.time : '',
+      evtSelWhen: selE ? this.evtWhen(selE, DN) : '',
+      evtCanEdit: !!(selE && !selE.ext), evtIsRep: !!(selE && !selE.ext && (selE.rep || selE.every)), evtNotRep: !(selE && (selE.rep || selE.every)) && !(selE && selE.ext),
+      editEvt: () => this.openEvtForm(selE),
+      deleteOcc: () => {
+        const id = this.state.evtSel, occ = this.state.evtSelOcc; if (!occ) return;
+        this.setState({ events: this.state.events.map((e) => (e.id === id ? this.normEvt(Object.assign({}, e, { skip: (e.skip || []).concat(occ) })) : e)), evtSel: null });
+        this.chime('tick'); this.toastMsg('Supprimé pour cette fois seulement');
+      },
       evtSelInfo: selE ? ((mem[selE.who] || mem.all).name + (selE.place ? ' · ' + selE.place : '')) : '',
       closeEvtSel: set('evtSel', null),
-      deleteEvt: () => { const id = this.state.evtSel; this.setState({ events: this.state.events.filter((e) => e.id !== id), evtSel: null }); this.chime('tick'); this.toastMsg('Événement supprimé'); },
+      deleteEvt: () => { const id = this.state.evtSel; this.setState({ events: this.state.events.filter((e) => e.id !== id), evtSel: null, addEvt: false }); this.chime('tick'); this.toastMsg('Événement supprimé'); },
       evtOnce: set('evtEvery', false), evtWeekly: set('evtEvery', true), evtOnceStyle: chip(!st.evtEvery), evtWeeklyStyle: chip(st.evtEvery),
       taskCount: st.tasks.length,
       taskRows: st.tasks.filter((t) => mem[t.who]).map((t) => ({ label: t.label, pts: t.pts, who: mem[t.who].name, initial: mem[t.who].initial, tint: mem[t.who].tint, remove: () => this.setState({ tasks: this.state.tasks.filter((x) => x.id !== t.id) }) })),
@@ -2620,7 +2689,7 @@ class Component extends DCLogic {
       events: todayList.slice(0, 4), todayCount: todayList.length,
       agendaDays, filters,
       addEvt: st.addEvt,
-      openAddEvt: () => this.setState({ addEvt: true, evtTitle: '', evtTime: '18:00', evtDay: agSel >= 0 ? agSel : (agOff === 0 ? todayIdx : 0), evtWho: 'all', evtEvery: false }),
+      openAddEvt: () => this.openEvtForm(null, this.iso(agSel >= 0 ? agWd[agSel] : (agOff === 0 ? now : agWd[0]))),
       agLabel, agRel, agIsNow: agOff === 0, agNotNow: agOff !== 0, agPrev: agMove(-1), agNext: agMove(1), agToday: () => this.setState({ agWeek: 0, agDay: null }),
       agDate: this.iso(agSel >= 0 ? agWd[agSel] : (agOff === 0 ? now : agWd[0])),
       onAgDate: (e) => {
@@ -2637,19 +2706,30 @@ class Component extends DCLogic {
         const dx = t.clientX - a[0], dy = t.clientY - a[1];
         if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) agMove(dx < 0 ? 1 : -1)();
       },
-      closeAddEvt: set('addEvt', false),
+      closeAddEvt: () => this.setState({ addEvt: false, evtEdit: null }),
+      deleteEditing: () => { const id = this.state.evtEdit; this.setState({ events: this.state.events.filter((e) => e.id !== id), addEvt: false, evtEdit: null }); this.chime('tick'); this.toastMsg('Événement supprimé'); },
       evtTitle: st.evtTitle, onEvtTitle: (e) => this.setState({ evtTitle: e.target.value }),
       evtTime: st.evtTime, onEvtTime: (e) => this.setState({ evtTime: e.target.value }),
+      evtPlace: st.evtPlace || '', onEvtPlace: (e) => this.setState({ evtPlace: e.target.value }),
+      evtDate: st.evtDate || this.iso(now), onEvtDate: (e) => { const v = e.target.value; if (v) this.setState({ evtDate: v, evtEnd: this.state.evtEnd && this.state.evtEnd < v ? '' : this.state.evtEnd }); },
+      evtEnd: st.evtEnd || '', onEvtEnd: (e) => this.setState({ evtEnd: e.target.value }),
+      evtUntil: st.evtUntil || '', onEvtUntil: (e) => this.setState({ evtUntil: e.target.value }),
+      evtAllTrack: track(st.evtAll), evtAllPressed: st.evtAll ? 'true' : 'false', toggleEvtAll: flip('evtAll'),
+      evtHasTime: !st.evtAll, evtHasRep: !!st.evtRep,
+      evtReps: [['', 'Jamais'], ['day', 'Chaque jour'], ['week', 'Chaque semaine'], ['2week', 'Toutes les 2 sem.'], ['month', 'Chaque mois'], ['year', 'Chaque année']].map(([k, l]) => ({ label: l, pick: () => this.setState({ evtRep: k }), style: chip((st.evtRep || '') === k) })),
+      evtFormTitle: st.evtEdit ? 'Modifier l’événement' : 'Nouvel événement', evtSaveLabel: st.evtEdit ? 'Enregistrer' : 'Ajouter à l\'agenda', evtEditing: !!st.evtEdit,
       evtDays, evtWho,
       saveEvt: () => {
-        const t = (this.state.evtTitle || '').trim();
-        if (!t) return;
-        const m0 = this.weekMonday(this.state.agWeek || 0);
-        const ev = { id: 'ev' + Date.now(), time: this.state.evtTime || '12:00', who: this.state.evtWho, title: t, place: '', every: !!this.state.evtEvery, day: this.state.evtDay };
-        if (!ev.every) ev.date = this.iso(new Date(m0.getFullYear(), m0.getMonth(), m0.getDate() + this.state.evtDay));
-        this.setState({ events: this.state.events.concat([ev]), addEvt: false });
+        const S = this.state, t = (S.evtTitle || '').trim();
+        if (!t) { this.toastMsg('Donnez un titre à l’événement'); return; }
+        const date = S.evtDate || this.iso(new Date());
+        const ev = this.normEvt({ id: S.evtEdit || 'ev' + Date.now(), title: t, place: (S.evtPlace || '').trim(), who: S.evtWho || 'all',
+          date, end: S.evtEnd && S.evtEnd > date ? S.evtEnd : '', allDay: !!S.evtAll, time: S.evtAll ? '' : (S.evtTime || '12:00'),
+          rep: S.evtRep || '', until: S.evtRep && S.evtUntil && S.evtUntil >= date ? S.evtUntil : '', skip: S.evtEdit ? ((S.events.find((x) => x.id === S.evtEdit) || {}).skip || []) : [] });
+        const events = S.evtEdit ? S.events.map((x) => (x.id === S.evtEdit ? ev : x)) : S.events.concat([ev]);
+        this.setState({ events, addEvt: false, evtEdit: null, evtSel: null });
         this.chime('success');
-        this.toastMsg('Ajouté à l’agenda');
+        this.toastMsg(S.evtEdit ? 'Événement modifié' : 'Ajouté à l’agenda');
       },
       cook: !!(st.cook && r), openCook: () => this.cookTo(0),
       closeCook: () => this.closeCook(),

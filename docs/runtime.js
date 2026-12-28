@@ -196,7 +196,7 @@ function rollover(st) {
   st.fridge = (st.fridge || []).map((f) => Object.assign({}, f, { days: f.days - days }));
   st.maint = (st.maint || []).map((m) => Object.assign({}, m, { ago: m.ago + days }));
   st.kibble = Math.max(0, (st.kibble || 0) - days);
-  st.events = (st.events || []).filter((e) => e.every || !e.date || e.date >= week);
+  st.events = (st.events || []).filter((e) => e.every || !e.date || (e.rep ? !e.until || e.until >= week : (e.end || e.date) >= week));
   if (newWeek && st.plans) {
     // la semaine prévue à l'avance devient la semaine en cours ; les semaines passées sont oubliées
     const w = st.plans[week];

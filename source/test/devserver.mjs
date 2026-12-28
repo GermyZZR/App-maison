@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 process.env.APP_MAISON_TEST = '1';
-const DIST = '/home/claude/app/dist', FIX = '/home/claude/app/test/fixtures', FN = '/home/claude/repo/netlify/functions';
+const DIST = '/home/claude/app/dist', FIX = '/home/claude/app/test/fixtures', FN = '/home/claude/app-maison/netlify/functions';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.ics': 'text/calendar', '.json': 'application/json' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost:8800');
