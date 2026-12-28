@@ -382,7 +382,7 @@ main > *{animation:fadeUp .35s ease both}
   <div style="flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;min-height:0">
     <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
       <section style="background:{{th.card}};border-radius:24px;padding:18px 22px;display:flex;flex-direction:column;gap:6px">
-        <h2 style="font-family:Outfit,sans-serif;font-size:20px;margin:0 0 4px;font-weight:600">Poubelles</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="font-family:Outfit,sans-serif;font-size:20px;margin:0;font-weight:600">Poubelles</h2><button onClick="{{openHomeEdit}}" style="height:36px;padding:0 12px;border:0;border-radius:12px;background:{{th.soft}};color:{{th.text}};font-weight:600;font-size:13px">Modifier</button></div>
         <sc-for list="{{bins}}" as="b" hint-placeholder-count="3">
           <div style="display:flex;align-items:center;gap:12px;min-height:50px">
             <span style="width:36px;height:36px;border-radius:11px;background:{{b.color}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
@@ -394,7 +394,7 @@ main > *{animation:fadeUp .35s ease both}
       <section style="flex:1;background:{{th.card}};border-radius:24px;padding:18px 22px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto">
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
           <h2 style="font-family:Outfit,sans-serif;font-size:20px;margin:0;font-weight:600">Entretien de la maison</h2>
-          <span style="font-size:13px;color:{{th.muted}}">Rappels automatiques</span>
+          <button onClick="{{openHomeEdit}}" style="height:36px;padding:0 12px;border:0;border-radius:12px;background:{{th.soft}};color:{{th.text}};font-weight:600;font-size:13px">Modifier</button>
         </div>
         <sc-for list="{{maint}}" as="e" hint-placeholder-count="6">
           <div style="display:flex;align-items:center;gap:12px;padding:6px 0">
@@ -998,6 +998,33 @@ main > *{animation:fadeUp .35s ease both}
       <button onClick="{{closeGen}}" style="height:56px;padding:0 20px;border:0;border-radius:16px;background:{{th.soft}};color:{{th.text}};font-weight:600">Annuler</button>
       <button onClick="{{doGenerate}}" style="height:56px;padding:0 26px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:700;font-size:16px">Générer ma semaine</button>
     </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{homeEdit}}" hint-placeholder-val="{{false}}">
+  <button onClick="{{closeHomeEdit}}" aria-label="Fermer" style="position:absolute;inset:0;border:0;background:rgba(23,38,43,0.5)"></button>
+  <div class="popA" style="position:absolute;left:50%;top:40px;bottom:40px;margin-left:-360px;width:720px;background:{{th.card}};color:{{th.text}};border-radius:28px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:Outfit,sans-serif;font-size:26px;margin:0;font-weight:600">Collectes et entretien</h2><button onClick="{{closeHomeEdit}}" style="height:48px;padding:0 22px;border:0;border-radius:16px;background:{{th.primary}};color:#fff;font-weight:600">Terminé</button></div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}}">POUBELLES : JOURS DE COLLECTE</div>
+    <sc-for list="{{binEdit}}" as="b" hint-placeholder-count="3">
+      <div style="border:2px solid {{th.soft}};border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:10px;align-items:center"><input value="{{b.name}}" onChange="{{b.onName}}" aria-label="Nom de la collecte" style="flex:1;height:42px;border:0;border-radius:12px;background:{{th.soft}};padding:0 12px;font-size:15px;font-weight:600;color:{{th.text}}"><sc-for list="{{b.colors}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" aria-label="Couleur" style="{{c.style}}"></button></sc-for><button onClick="{{b.del}}" aria-label="Supprimer la collecte" style="width:38px;height:38px;border:0;border-radius:12px;background:transparent;color:#B3261E;font-size:20px">×</button></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;font-weight:600;color:{{th.muted}};width:70px">Collecte le</span><sc-for list="{{b.days}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;font-weight:600;color:{{th.muted}};width:70px">Rythme</span><sc-for list="{{b.freqs}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+        <sc-if value="{{b.biweekly}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;font-weight:600;color:{{th.muted}};width:70px">À partir de</span><sc-for list="{{b.parity}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for></div></sc-if>
+      </div>
+    </sc-for>
+    <button onClick="{{addBin}}" style="height:44px;border:2px dashed {{th.soft}};border-radius:14px;background:transparent;color:{{th.text}};font-weight:600">+ Ajouter une collecte</button>
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:{{th.muted}};margin-top:6px">ENTRETIEN DE LA MAISON : FRÉQUENCES</div>
+    <sc-for list="{{maintEdit}}" as="e" hint-placeholder-count="6">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:2px solid {{th.soft}};border-radius:16px;padding:8px 10px">
+        <input value="{{e.label}}" onChange="{{e.onLabel}}" aria-label="Nom de la tâche" style="flex:1;min-width:180px;height:38px;border:0;border-radius:10px;background:{{th.soft}};padding:0 10px;font-size:14px;font-weight:600;color:{{th.text}}">
+        <span style="font-size:13px;color:{{th.muted}}">tous les</span><input type="number" min="1" value="{{e.every}}" onChange="{{e.onEvery}}" aria-label="Nombre de jours" style="width:70px;height:38px;border:0;border-radius:10px;background:{{th.soft}};padding:0 8px;font-size:14px;color:{{th.text}}"><span style="font-size:13px;color:{{th.muted}}">jours</span>
+        <sc-for list="{{e.presets}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+        <button onClick="{{e.del}}" aria-label="Supprimer la tâche" style="width:34px;height:34px;border:0;background:transparent;color:#B3261E;font-size:18px">×</button>
+      </div>
+    </sc-for>
+    <button onClick="{{addMaint}}" style="height:44px;border:2px dashed {{th.soft}};border-radius:14px;background:transparent;color:{{th.text}};font-weight:600;flex-shrink:0">+ Ajouter une tâche d'entretien</button>
   </div>
 </sc-if>
 
@@ -1799,6 +1826,23 @@ class Component extends DCLogic {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   scrollAgenda() { setTimeout(() => { const el = document.getElementById('ag-scroll'); if (!el) return; const first = el.querySelector('[data-h0]'); const h0 = first ? +first.getAttribute('data-h0') : 7; const h = Math.max(h0, new Date().getHours() - 1); el.scrollTop = (h - h0) * 52; }, 60); }
+  // ——— Collectes des poubelles (modifiables) ———
+  binList() {
+    const DEF = [{ id: 'om', name: 'Ordures ménagères', color: '#5B6B70', days: [0, 3], every: 1 }, { id: 'tri', name: 'Tri sélectif (bac jaune)', color: '#C9961A', days: [2], every: 1 }, { id: 'verts', name: 'Déchets verts', color: '#4F8F5E', days: [5], every: 1 }];
+    return Array.isArray(this.state.binSched) ? this.state.binSched : DEF;
+  }
+  binNext(b, from) {
+    const base = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    for (let k = 0; k < 15; k++) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + k), wd = (d.getDay() + 6) % 7;
+      if ((b.days || []).indexOf(wd) < 0) continue;
+      if (b.every === 2 && b.anchor) { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - wd); if (Math.abs(Math.round((m - this.parseD(b.anchor)) / (7 * 864e5))) % 2) continue; }
+      return k;
+    }
+    return -1;
+  }
+  setBins(list) { this.setState({ binSched: list }); }
+  upBin(id, patch) { this.setBins(this.binList().map((b) => (b.id === id ? Object.assign({}, b, patch) : b))); }
   parseD(v) { const p = String(v).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
   eventsThisWeek(off) {
     const m = this.weekMonday(off);
@@ -2201,7 +2245,7 @@ class Component extends DCLogic {
       if (!rem && !seen[key] && em - mins >= 0 && em - mins <= 15) rem = { key, title: em - mins <= 1 ? 'C’est maintenant' : 'Dans ' + (em - mins) + ' min', text: e.title + (names[e.who] ? ' — ' + names[e.who] : '') };
     });
     if (!rem && mins >= 19 * 60) {
-      const BINS = [{ id: 'om', name: 'les ordures ménagères', days: [0, 3] }, { id: 'tri', name: 'le bac jaune', days: [2] }, { id: 'verts', name: 'les déchets verts', days: [5] }];
+      const BINS = this.binList().map((b) => Object.assign({}, b, { name: b.name.charAt(0).toLowerCase() + b.name.slice(1), days: this.binNext(b, new Date()) === 1 ? [tomorrow] : [] }));
       BINS.forEach((b) => {
         const tomorrow = (ti + 1) % 7;
         const key = 'bin:' + b.id + ':' + day;
@@ -2583,14 +2627,14 @@ class Component extends DCLogic {
       return { name: m.name, initial: m.initial, tint: m.tint, label: s.l, dot: s.c, cycle: () => { this.setState({ status: Object.assign({}, this.state.status, { [m.id]: ((this.state.status[m.id] || 0) + 1) % STATUS.length }) }); this.chime('tick'); } };
     });
     const DN = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-    const BINS = [{ id: 'om', name: 'Ordures ménagères', color: '#5B6B70', days: [0, 3] }, { id: 'tri', name: 'Tri sélectif (bac jaune)', color: '#C9961A', days: [2] }, { id: 'verts', name: 'Déchets verts', color: '#4F8F5E', days: [5] }];
-    const bins = BINS.map((b) => {
-      const nx = Math.min.apply(null, b.days.map((d) => (d - todayIdx + 7) % 7));
+    const BINS = this.binList();
+    const bins = BINS.filter((b) => this.binNext(b, now) >= 0).map((b) => {
+      const nx = this.binNext(b, now);
       const done = !!st.binsDone[b.id];
       const out = nx === 1;
       return {
         name: b.name, color: b.color, out,
-        when: nx === 0 ? 'Collecte aujourd’hui' : (out ? (done ? 'Sortie, merci !' : 'À sortir ce soir') : 'Collecte ' + DN[(todayIdx + nx) % 7]),
+        when: nx === 0 ? 'Collecte aujourd’hui' : (out ? (done ? 'Sortie, merci !' : 'À sortir ce soir') : 'Collecte ' + (nx < 7 ? DN[(todayIdx + nx) % 7] : DN[(todayIdx + nx) % 7] + ' prochain')),
         whenStyle: 'font-size:13px;font-weight:600;color:' + (out && !done ? (st.dark ? '#F4B860' : '#9A5B00') : th.muted),
         toggle: () => { this.setState({ binsDone: Object.assign({}, this.state.binsDone, { [b.id]: !done }) }); if (!done) { this.chime('success'); this.toastMsg('Poubelle sortie, merci !'); } },
         btnStyle: 'height:44px;padding:0 14px;border:0;border-radius:14px;font-weight:700;font-size:13px;' + (done ? 'background:#D3E8D8;color:#2F5F3C' : 'background:' + th.accent + ';color:#17262C'),
@@ -2741,6 +2785,27 @@ class Component extends DCLogic {
       noteWho: whoList.map((m) => ({ name: m.name, pick: set('noteWho', m.id), style: chip(st.noteWho === m.id) })),
       photo: this.slides[st.photo], nextPhoto: () => this.setState({ photo: (this.state.photo + 1) % this.slides.length }),
       bins, maint,
+      openHomeEdit: () => this.setState({ homeEdit: true }), closeHomeEdit: () => this.setState({ homeEdit: false }), homeEdit: !!st.homeEdit,
+      binEdit: BINS.map((b) => {
+        const mon = this.weekMonday(0), next = this.weekMonday(1);
+        return {
+          name: b.name, color: b.color, onName: (e) => this.upBin(b.id, { name: e.target.value }),
+          days: ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => ({ label: l, pick: () => { const ds = (b.days || []).slice(); const k = ds.indexOf(i); if (k >= 0) ds.splice(k, 1); else ds.push(i); this.upBin(b.id, { days: ds.sort() }); }, style: chip((b.days || []).indexOf(i) >= 0) + ';width:40px;padding:0' })),
+          freqs: [[1, 'Chaque semaine'], [2, 'Une semaine sur deux']].map(([k, l]) => ({ label: l, pick: () => this.upBin(b.id, k === 2 ? { every: 2, anchor: b.anchor || this.iso(mon) } : { every: 1 }), style: chip((b.every || 1) === k) })),
+          biweekly: b.every === 2,
+          parity: [[this.iso(mon), 'Cette semaine'], [this.iso(next), 'La semaine prochaine']].map(([a, l]) => ({ label: l, pick: () => this.upBin(b.id, { anchor: a }), style: chip(b.every === 2 && Math.abs(Math.round((this.parseD(a) - this.parseD(b.anchor || this.iso(mon))) / (7 * 864e5))) % 2 === 0) })),
+          colors: ['#5B6B70', '#C9961A', '#4F8F5E', '#3A7BC8', '#8B5E3C', '#B3261E'].map((c) => ({ pick: () => this.upBin(b.id, { color: c }), style: 'width:30px;height:30px;border-radius:50%;border:3px solid ' + (b.color === c ? th.text : 'transparent') + ';background:' + c + ';padding:0' })),
+          del: () => this.setBins(this.binList().filter((x) => x.id !== b.id))
+        };
+      }),
+      addBin: () => this.setBins(this.binList().concat([{ id: 'b' + Date.now(), name: 'Nouvelle collecte', color: '#3A7BC8', days: [0], every: 1 }])),
+      maintEdit: st.maint.map((e) => ({
+        label: e.label, every: String(e.every), onLabel: (ev) => this.setState({ maint: this.state.maint.map((x) => (x.id === e.id ? Object.assign({}, x, { label: ev.target.value }) : x)) }),
+        onEvery: (ev) => { const n = Math.max(1, Math.min(3650, parseInt(ev.target.value, 10) || 0)); if (n) this.setState({ maint: this.state.maint.map((x) => (x.id === e.id ? Object.assign({}, x, { every: n }) : x)) }); },
+        presets: [[7, '1 sem.'], [30, '1 mois'], [90, '3 mois'], [180, '6 mois'], [365, '1 an']].map(([k, l]) => ({ label: l, pick: () => this.setState({ maint: this.state.maint.map((x) => (x.id === e.id ? Object.assign({}, x, { every: k }) : x)) }), style: chip(e.every === k).replace('height:40px', 'height:34px') })),
+        del: () => this.setState({ maint: this.state.maint.filter((x) => x.id !== e.id) })
+      })),
+      addMaint: () => this.setState({ maint: this.state.maint.concat([{ id: 'e' + Date.now(), label: 'Nouvelle tâche', every: 30, ago: 0 }]) }),
       walks: slots('walks', ['Matin', 'Midi', 'Soir']), bowls: slots('bowls', ['Matin', 'Soir']),
       walkCount: ['Matin', 'Midi', 'Soir'].filter((l) => st.walks[l]).length,
       kibble: st.kibble, kibbleBar: 'height:8px;border-radius:8px;width:' + Math.round(st.kibble / 30 * 100) + '%;background:' + (st.kibble <= 7 ? '#E9A23B' : '#6FA37F'),
