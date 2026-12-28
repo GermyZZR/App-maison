@@ -13,7 +13,7 @@ http.createServer((req, res) => {
     if (u === '/__noscope') { global.NOSCOPE = !global.NOSCOPE; return send(200, { noscope: global.NOSCOPE }); }
     if (global.NOSCOPE && u.indexOf('/2/files/') === 0) return send(401, { error_summary: 'missing_scope/', error: { '.tag': 'missing_scope', required_scope: 'files.content.write' } });
     if (u === '/__reset') { Object.keys(files).forEach((k) => delete files[k]); Object.keys(revs).forEach((k) => delete revs[k]); log.length = 0; return send(200, {}); }
-    if (u === '/oauth2/token') return send(200, { access_token: 'acc' + Date.now(), expires_in: 14400 });
+    if (u === '/oauth2/token') { const q = new URLSearchParams(body.toString()); if (q.get('grant_type') === 'authorization_code' && !q.get('code_verifier')) return send(400, { error: 'invalid_grant', error_description: 'invalid code verifier' }); return send(200, Object.assign({ access_token: 'acc' + Date.now(), expires_in: 14400 }, q.get('grant_type') === 'authorization_code' ? { refresh_token: 'ref' + Date.now() } : {})); }
     if (u === '/2/files/get_metadata') { const p = JSON.parse(body.toString()).path; log.push('meta'); return files[p] ? send(200, { rev: 'r' + revs[p] }) : send(409, { error_summary: 'path/not_found/' }); }
     const arg = req.headers['dropbox-api-arg'] ? JSON.parse(req.headers['dropbox-api-arg']) : {};
     if (u === '/2/files/download') { log.push('down' + (arg.path.indexOf('photos') > 0 ? '-photo' : '')); return files[arg.path] ? send(200, files[arg.path], true) : send(409, {}); }

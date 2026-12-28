@@ -31,7 +31,8 @@ export function createSync(comp, schedule) {
   const auth = load(LS_AUTH, {});
   const S = load(LS_META, { E: {}, R: {}, rev: null, linked: false, init: false });
   const dishV = load(LS_DISH, {});
-  const ui = { key: auth.key || '', code: '', manual: false, status: '', busy: false };
+  const pk0 = load(LS_PKCE, null);
+  const ui = { key: auth.key || '', code: '', manual: !!(pk0 && pk0.manual && Date.now() - (pk0.at || 0) < 15 * 60000), status: '', busy: false };
   let again = false, pushT = null, firstDone = null;
   const connected = () => !!auth.refresh;
   const saveAuth = () => store(LS_AUTH, auth);
@@ -121,24 +122,38 @@ export function createSync(comp, schedule) {
     const key = (ui.key || '').trim();
     if (!key) { setStatus('Indiquez d’abord la clé de l’application Dropbox.'); return; }
     auth.key = key; saveAuth();
-    const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    // un 2e appui dans les 15 min réutilise la même demande : un code déjà affiché par Dropbox reste valable
+    const old = load(LS_PKCE, null);
+    const reuse = old && old.key === key && !!old.manual === !!manual && Date.now() - (old.at || 0) < 15 * 60000;
+    const verifier = reuse ? old.verifier : b64url(crypto.getRandomValues(new Uint8Array(48)));
     const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-    const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
-    store(LS_PKCE, { verifier, state, manual: !!manual });
+    const state = reuse ? old.state : b64url(crypto.getRandomValues(new Uint8Array(12)));
+    store(LS_PKCE, { verifier, state, manual: !!manual, key, at: reuse ? old.at : Date.now() });
     const q = new URLSearchParams({ client_id: key, response_type: 'code', code_challenge: challenge, code_challenge_method: 'S256', token_access_type: 'offline', state });
     if (!manual) q.set('redirect_uri', redirectUri());
     const url = API.auth + '?' + q.toString();
-    if (manual) { ui.manual = true; setStatus('Autorisez l’accès dans Dropbox, puis collez le code ici.'); window.open(url, '_blank'); }
+    if (manual) {
+      ui.manual = true; setStatus('Autorisez l’accès dans Dropbox, copiez le code, puis revenez ici et collez-le ci-dessous.');
+      const w = window.open(url, '_blank');
+      if (!w) location.href = url; // ouverture bloquée : on y va dans cet onglet, le code restera attendu au retour
+    }
     else location.href = url;
   }
   async function exchange(code, withRedirect) {
     const p = load(LS_PKCE, null);
-    if (!p) throw new Error('Connexion expirée, recommencez.');
+    if (!p) throw new Error('aucune demande en cours : touchez « Connexion avec un code » puis recommencez.');
+    if (p.key && auth.key && p.key !== auth.key) throw new Error('la clé a changé depuis la demande : retouchez « Connexion avec un code ».');
     const body = new URLSearchParams({ code: code.trim(), grant_type: 'authorization_code', code_verifier: p.verifier, client_id: auth.key });
     if (withRedirect) body.set('redirect_uri', redirectUri());
     const r = await fetch(API.token, { method: 'POST', body });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.refresh_token) throw new Error(j.error_description || j.error || 'Code refusé par Dropbox');
+    if (!r.ok || !j.refresh_token) {
+      const d = String(j.error_description || j.error || '');
+      if (/code doesn't exist|invalid_grant|expired/i.test(d)) throw new Error('code refusé (déjà utilisé, expiré ou issu d’une autre demande). Retouchez « Connexion avec un code », autorisez, puis collez le nouveau code tout de suite.');
+      if (/code_verifier|verifier/i.test(d)) throw new Error('le code ne correspond pas à cette demande. Retouchez « Connexion avec un code » une seule fois, puis collez le code affiché.');
+      if (/client_id|app/i.test(d)) throw new Error('clé d’application incorrecte : vérifiez l’App key.');
+      throw new Error(d || ('Dropbox a refusé le code (erreur ' + r.status + ')'));
+    }
     auth.refresh = j.refresh_token; auth.access = j.access_token; auth.exp = Date.now() + (j.expires_in || 14400) * 1000;
     saveAuth();
     localStorage.removeItem(LS_PKCE);
@@ -290,7 +305,7 @@ export function createSync(comp, schedule) {
         connectDropbox: () => startAuth(false), connectManual: () => startAuth(true),
         submitCode: async () => {
           if (!ui.code.trim()) return;
-          try { await exchange(ui.code, false); setStatus('Dropbox connecté !'); cycle(); }
+          try { await exchange(ui.code.replace(/\s+/g, ''), false); setStatus('Dropbox connecté !'); cycle(); }
           catch (e) { setStatus('Échec de connexion : ' + e.message); }
         },
         syncNow: () => { ui.status = 'Synchronisation…'; schedule(); cycle(); },
