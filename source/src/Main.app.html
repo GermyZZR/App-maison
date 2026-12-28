@@ -709,7 +709,7 @@ main > *{animation:fadeUp .35s ease both}
           <button onClick="{{toggleSounds}}" aria-label="Sons de réussite" aria-pressed="{{soundsPressed}}" style="{{soundsTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between">
-          <div><div style="font-weight:600;font-size:15px">Thème de saison</div><div style="font-size:13px;color:{{th.muted}}">Couleurs selon la saison et les fêtes · {{seasonName}}</div></div>
+          <div><div style="font-weight:600;font-size:15px">Thème de saison</div><div style="font-size:13px;color:{{th.muted}}">Couleurs selon la saison et les fêtes · {{seasonName}}. Activé, il remplace la couleur choisie au-dessus.</div></div>
           <button onClick="{{toggleSeason}}" aria-label="Thème de saison" aria-pressed="{{seasonPressed}}" style="{{seasonTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between">
@@ -2695,7 +2695,12 @@ class Component extends DCLogic {
         const c = COLORS[this.state.newColor];
         this.setState({ members: this.state.members.concat([{ id: 'u' + Date.now(), name: n, initial: n.charAt(0).toUpperCase(), color: c.color, tint: c.tint, base: 0, role: this.state.newRole }]), newName: '' });
       },
-      palettes: Object.keys(PAL).map((k) => ({ name: PAL[k].name, primary: PAL[k].primary, accent: PAL[k].accent, pick: set('palette', k), style: 'flex:1;min-width:0;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;background:' + th.soft + ';color:' + th.text + ';border:3px solid ' + (st.palette === k ? th.accent : 'transparent') })),
+      palettes: Object.keys(PAL).map((k) => ({ name: PAL[k].name, primary: PAL[k].primary, accent: PAL[k].accent, pick: () => {
+        // choisir une couleur l'emporte sur les couleurs de saison (les effets visuels de saison restent)
+        const was = this.state.seasonTheme;
+        this.setState({ palette: k, seasonTheme: false, seasonPreview: '' });
+        if (was) this.toastMsg('Couleurs « ' + PAL[k].name + ' » appliquées · thème de saison désactivé');
+      }, style: 'flex:1;min-width:0;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;background:' + th.soft + ';color:' + th.text + ';border:3px solid ' + (!st.seasonTheme && st.palette === k ? th.accent : 'transparent') })),
       darkTrack: track(st.dark), darkPressed: st.dark ? 'true' : 'false', toggleDark: flip('dark'),
       menuTrack: track(st.veilleMenu), menuPressed: st.veilleMenu ? 'true' : 'false', toggleMenu: flip('veilleMenu'),
       defisTrack: track(st.defisOn), defisPressed: st.defisOn ? 'true' : 'false', toggleDefis: flip('defisOn'),
