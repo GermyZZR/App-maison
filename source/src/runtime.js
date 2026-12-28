@@ -241,10 +241,91 @@ window.__keepAwake = keepAwake;
 window.__releaseWake = () => { const w = wakeSentinel; wakeSentinel = null; window.__wakeState = 'rendu à Android (veille)'; if (w) w.release().catch(() => {}); };
 addEventListener('pointerdown', () => { if (!wakeSentinel) keepAwake(); }, true);
 
+// ---------- Saisie au clavier sur tablette ----------
+// Toucher un champ de texte ouvre une grande zone de saisie en haut de l'écran, juste au-dessus du clavier.
+// L'app ne rétrécit pas, et les suggestions des saisies précédentes de Chrome sont désactivées.
+function editDock() {
+  const TEXT = /^(text|search|email|url|tel|number|password|)$/;
+  let dock = null, field = null, label = null, ok = null, target = null, closing = 0;
+  const nativeSet = (el, v) => {
+    const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const build = () => {
+    dock = document.createElement('div');
+    dock.id = 'dock';
+    dock.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:10001;display:none;padding:14px 18px 16px;background:rgba(23,38,43,0.97);box-shadow:0 8px 30px rgba(0,0,0,.35);font-family:Inter,sans-serif';
+    label = document.createElement('div');
+    label.style.cssText = 'color:#C9D4D6;font-size:15px;font-weight:600;margin:0 0 8px 4px';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:12px;align-items:stretch';
+    ok = document.createElement('button');
+    ok.textContent = 'OK';
+    ok.style.cssText = 'flex-shrink:0;min-width:96px;border:0;border-radius:16px;background:#F4A340;color:#17262C;font:700 20px Inter,sans-serif';
+    ok.addEventListener('pointerdown', (e) => { e.preventDefault(); close(true); });
+    row.append(ok);
+    dock.append(label, row);
+    document.body.appendChild(dock);
+  };
+  const close = (submit) => {
+    if (!dock || dock.style.display === 'none') return;
+    closing = Date.now();
+    const t = target;
+    dock.style.display = 'none';
+    window.__dockOpen = false;
+    if (field) field.blur();
+    if (submit && t && t.tagName === 'INPUT') setTimeout(() => t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })), 40);
+    target = null;
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 350);
+  };
+  const open = (t) => {
+    if (!dock) build();
+    target = t;
+    if (field) field.remove();
+    const multi = t.tagName === 'TEXTAREA';
+    field = document.createElement(multi ? 'textarea' : 'input');
+    if (!multi) field.type = t.type === 'password' ? 'password' : t.type === 'number' ? 'number' : 'text';
+    if (t.inputMode) field.inputMode = t.inputMode;
+    if (t.maxLength > 0) field.maxLength = t.maxLength;
+    field.setAttribute('autocomplete', 'off');
+    field.name = 'f' + Date.now();          // nom unique : Chrome n'a rien à proposer
+    field.setAttribute('autocorrect', 'on');
+    field.spellcheck = true;
+    field.style.cssText = 'flex:1;min-width:0;border:0;border-radius:16px;background:#FFFFFF;color:#17262C;padding:12px 18px;font:500 24px Inter,sans-serif;' + (multi ? 'height:120px;resize:none' : 'height:64px');
+    field.value = t.value;
+    field.placeholder = t.placeholder || '';
+    const lab = t.getAttribute('aria-label') || (t.id && document.querySelector('label[for="' + t.id + '"]') ? document.querySelector('label[for="' + t.id + '"]').textContent : '') || t.placeholder || 'Saisie';
+    label.textContent = lab.replace(/\s+/g, ' ').trim();
+    field.addEventListener('input', () => { if (target) nativeSet(target, field.value); });
+    field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !multi) { e.preventDefault(); close(true); } });
+    field.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== field) close(false); }, 120));
+    dock.firstChild.nextSibling.prepend(field);
+    window.__dockOpen = true;
+    dock.style.display = 'block';
+    field.focus();
+    try { field.setSelectionRange(field.value.length, field.value.length); } catch (e) {}
+  };
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (!t || (dock && dock.contains(t))) return;
+    if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') { t.setAttribute('autocomplete', 'off'); }
+    if (window.__isPhone || Date.now() - closing < 400) return;
+    const isText = t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && TEXT.test(t.type || ''));
+    if (!isText || !t.closest('#stage')) return;
+    // seulement sur un écran tactile (pas sur ordinateur avec clavier physique)
+    if (!(navigator.maxTouchPoints > 0 || window.__forceDock)) return;
+    t.blur();
+    open(t);
+  }, true);
+  window.addEventListener('resize', () => { if (window.__dockOpen && field && document.activeElement !== field) close(false); });
+}
+
 // ---------- Mise à l'échelle 1280×800 ----------
 // La version tablette est dessinée en 800 px de haut ; sa largeur s'étire pour remplir l'écran
 // (ex. onglet Chrome avec barre d'adresse : écran plus « large » que 16:10), entre 1280 et 1600 px.
 function fit() {
+  if (window.__dockOpen) return; // clavier ouvert : on ne rétrécit pas l'app
   const W = window.innerWidth, H = window.innerHeight;
   const w = Math.max(1280, Math.min(1600, Math.round(800 * W / H)));
   const s = Math.min(W / w, H / 800);
@@ -300,6 +381,7 @@ export function boot(h, render, Component, tplTablet, tplPhone, seasonExtras, ph
   };
   fit();
   window.addEventListener('resize', onResize);
+  editDock();
   if (!phone) keepAwake();
   document.addEventListener('visibilitychange', () => { if (!window.__isPhone) keepAwake(); });
 }
