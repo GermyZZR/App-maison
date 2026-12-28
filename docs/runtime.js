@@ -263,7 +263,10 @@ function editDock() {
     ok = document.createElement('button');
     ok.textContent = 'OK';
     ok.style.cssText = 'flex-shrink:0;min-width:96px;border:0;border-radius:16px;background:#F4A340;color:#17262C;font:700 20px Inter,sans-serif';
-    ok.addEventListener('pointerdown', (e) => { e.preventDefault(); close(true); });
+    // le doigt posé ne doit pas fermer le clavier ; on ferme au relâchement, sur le bouton lui-même
+    ok.addEventListener('pointerdown', (e) => { e.preventDefault(); });
+    ok.addEventListener('mousedown', (e) => { e.preventDefault(); });
+    ok.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); close(true); });
     row.append(ok);
     dock.append(label, row);
     document.body.appendChild(dock);
@@ -306,6 +309,10 @@ function editDock() {
     field.focus();
     try { field.setSelectionRange(field.value.length, field.value.length); } catch (e) {}
   };
+  // juste après la fermeture, un « clic fantôme » ne doit pas toucher ce qu'il y a sous la zone de saisie
+  ['click', 'pointerup', 'touchend'].forEach((ev) => document.addEventListener(ev, (e) => {
+    if (Date.now() - closing < 450 && !(dock && dock.contains(e.target))) { e.stopPropagation(); if (ev === 'click') e.preventDefault(); }
+  }, true));
   document.addEventListener('focusin', (e) => {
     const t = e.target;
     if (!t || (dock && dock.contains(t))) return;
