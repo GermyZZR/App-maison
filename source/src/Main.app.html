@@ -106,7 +106,7 @@ main > *{animation:fadeUp .35s ease both}
   <div style="flex:1;display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:20px;min-height:0">
 
     <section style="grid-row:span 2;background:{{tonight.bg}};color:#17262C;border-radius:28px;padding:28px;display:flex;flex-direction:column;min-height:0">
-      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#4A3B2A">CE SOIR AU MENU</div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#4A3B2A">{{mealLabel}} AU MENU</div>
       <h2 style="font-family:Outfit,sans-serif;font-size:34px;margin:6px 0 4px;font-weight:600">{{tonight.t}}</h2>
       <div style="font-size:14px;color:#4A3B2A">{{tonight.time}} · {{servings}} personnes</div>
       <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:12px 0">
@@ -1160,7 +1160,7 @@ main > *{animation:fadeUp .35s ease both}
     </div>
     <sc-if value="{{veilleMenu}}" hint-placeholder-val="{{true}}">
     <div style="position:absolute;right:48px;bottom:48px;width:330px;background:rgba(23,38,43,0.6);border-radius:24px;padding:20px 22px;display:flex;flex-direction:column;gap:12px">
-      <div><div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#D5DEDF">CE SOIR</div><div style="font-size:20px;font-weight:600">{{tonight.t}}</div></div>
+      <div><div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#D5DEDF">{{mealLabel}}</div><div style="font-size:20px;font-weight:600">{{tonight.t}}</div></div>
       <div><div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#D5DEDF">PROCHAIN</div><div style="font-size:20px;font-weight:600">{{nextEvt}}</div></div>
       <div style="font-size:13px;color:#D5DEDF">Touchez l'écran pour revenir</div>
     </div>
@@ -2345,7 +2345,19 @@ class Component extends DCLogic {
         lmPressed: lm ? 'true' : 'false', lsPressed: ls ? 'true' : 'false'
       };
     });
-    const tonight = this.mealOf(st.plan[todayIdx + 's']);
+    // prochain repas : le midi jusqu'à 14 h, le soir jusqu'à 21 h 30, puis le midi du lendemain
+    const hm = now.getHours() + now.getMinutes() / 60;
+    let nSlot, nLabel, nPlan = st.plan;
+    if (hm < 14) { nSlot = todayIdx + 'm'; nLabel = 'CE MIDI'; }
+    else if (hm < 21.5) { nSlot = todayIdx + 's'; nLabel = 'CE SOIR'; }
+    else {
+      const t = (todayIdx + 1) % 7; nSlot = t + 'm'; nLabel = 'DEMAIN MIDI';
+      if (t === 0) { const w = (st.plans || {})[this.mKey(1)]; if (w && w.plan) nPlan = w.plan; }
+    }
+    // midi pas prévu : on montre le soir
+    if (nLabel === 'CE MIDI' && this.mealOf(st.plan[nSlot]).none && !this.mealOf(st.plan[todayIdx + 's']).none) { nSlot = todayIdx + 's'; nLabel = 'CE SOIR'; }
+    const nextOnPlan = nPlan === st.plan;
+    const tonight = this.mealOf(nPlan[nSlot]);
 
     const tasks = st.tasks.filter((t) => mem[t.who] && (!t.days || !t.days.length || t.days.indexOf(todayIdx) >= 0)).map((t) => {
       const done = !!st.done[t.id];
@@ -2521,7 +2533,7 @@ class Component extends DCLogic {
       clock: pad(h) + ':' + pad(now.getMinutes()),
       dateLabel: now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
       greeting: (window.__seasonGreet && window.__seasonGreet()) || (h < 12 ? 'Bonjour' : (h < 18 ? 'Bon après-midi' : 'Bonsoir')),
-      days, tonight, openTonight: () => (tonight.none ? this.setState({ pickOpen: true, pickSlot: todayIdx + 's', pickQ: '' }) : this.setState({ recipe: tonight.id, slot: todayIdx + 's' })),
+      days, tonight, mealLabel: nLabel, openTonight: () => (tonight.none ? (nextOnPlan ? this.setState({ pickOpen: true, pickSlot: nSlot, pickQ: '' }) : this.go('repas')) : this.setState({ recipe: tonight.id, slot: nextOnPlan ? nSlot : null })),
       tasks, board,
       cats, remaining, inCart, miniList,
       usual: ['Pain', 'Café', 'Jambon', 'Fromage râpé'].map((l) => ({ label: l, add: () => this.addItem(l) })),
