@@ -21,7 +21,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(2500);
   const st = await T.evaluate(() => JSON.parse(localStorage.getItem('maison.v1')));
   console.log('agenda Google :', (st.extEvents || []).map((e) => e.day + ' ' + e.time + ' ' + e.title + (e.place ? ' @' + e.place : '')).join(' | '));
-  await nav('Agenda'); await wait(500);
+  await nav('Agenda'); await wait(500); await T.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Liste').click()); await wait(200);
   await T.screenshot({ path: 'test/out4/v5-agenda.png' });
   await T.evaluate(() => [...document.querySelectorAll('button')].find((x) => (x.getAttribute('aria-label') || '').indexOf('Marché du samedi') === 0).click()); await wait(400);
   const del = await T.evaluate(() => !![...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Supprimer'));

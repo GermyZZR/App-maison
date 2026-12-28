@@ -8,7 +8,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const click = (t) => p.evaluate((t) => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t); if (!x) throw new Error('no ' + t); x.click(); }, t);
   const setv = (sel, v) => p.evaluate((sel, v) => { const i = document.querySelector(sel); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
   const col = (n) => p.evaluate((n) => { const g = document.querySelector('[style*="pan-y"]'); const c = g.children[n]; return c ? c.innerText.replace(/\n+/g, ' | ') : ''; }, n);
-  await click('Agenda'); await wait(400);
+  await click('Agenda'); await wait(400); await click('Liste'); await wait(200);
   const mon = new Date(await p.evaluate(() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }));
   const iso = (off) => { const d = new Date(mon); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   // 1) vacances sur 3 jours, journée entière (mardi → jeudi)

@@ -575,7 +575,33 @@ main > *{animation:fadeUp .35s ease both}
         <span style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;color:#17262C;border:2px solid {{f.color}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{f.initial}}</span>{{f.name}}
       </button>
     </sc-for>
+    <span style="flex:1"></span>
+    <button onClick="{{agViewGrid}}" style="{{agVGStyle}}">Heures</button>
+    <button onClick="{{agViewList}}" style="{{agVLStyle}}">Liste</button>
   </div>
+  <sc-if value="{{agGrid}}" hint-placeholder-val="{{true}}">
+  <div ontouchstart="{{agTs}}" ontouchmove="{{agTm}}" ontouchend="{{agTe}}" style="touch-action:pan-y;flex:1;display:flex;flex-direction:column;min-height:0;background:{{th.card}};border-radius:20px;overflow:hidden;padding:8px 8px 0">
+    <div style="display:flex;gap:0;padding-left:48px">
+      <sc-for list="{{gridDays}}" as="d" hint-placeholder-count="7"><div style="flex:1;min-width:0;padding:0 2px"><button onClick="{{d.pickDay}}" style="{{d.headStyle}}"><span style="font-size:12px;font-weight:600">{{d.d}}</span><span style="font-family:Outfit,sans-serif;font-size:19px;font-weight:600">{{d.n}}</span></button></div></sc-for>
+    </div>
+    <div style="display:flex;padding:4px 0 6px 48px;border-bottom:1px solid {{th.soft}}">
+      <sc-for list="{{gridDays}}" as="d" hint-placeholder-count="7"><div style="flex:1;min-width:0;padding:0 2px;display:flex;flex-direction:column;gap:3px;min-height:24px"><sc-for list="{{d.allDay}}" as="e" hint-placeholder-count="0"><button onClick="{{e.pick}}" style="{{e.style}}">{{e.title}}</button></sc-for></div></sc-for>
+    </div>
+    <div id="ag-scroll" style="flex:1;overflow-y:auto;min-height:0;padding-top:8px">
+      <div style="display:flex;height:{{gridH}}">
+        <div data-h0="{{gH0}}" style="width:48px;flex-shrink:0"><sc-for list="{{gHours}}" as="h" hint-placeholder-count="15"><div style="{{h.style}}">{{h.label}}</div></sc-for></div>
+        <sc-for list="{{gridDays}}" as="d" hint-placeholder-count="7">
+          <div style="flex:1;min-width:0;position:relative;border-left:1px solid {{th.soft}}">
+            <sc-for list="{{d.slots}}" as="c" hint-placeholder-count="15"><button onClick="{{c.pick}}" aria-label="{{c.label}}" style="{{c.style}}"></button></sc-for>
+            <sc-for list="{{d.evs}}" as="e" hint-placeholder-count="1"><button onClick="{{e.pick}}" aria-label="{{e.title}}, {{e.range}}" style="{{e.style}}"><sc-if value="{{e.big}}" hint-placeholder-val="{{true}}"><div style="font-size:11px;font-weight:700">{{e.range}}</div><div style="font-size:13px;font-weight:600;line-height:1.2">{{e.title}}</div><div style="font-size:11px;color:#454C4F">{{e.place}}</div></sc-if><sc-if value="{{e.small}}" hint-placeholder-val="{{false}}"><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.time}} {{e.title}}</div></sc-if></button></sc-for>
+            <sc-if value="{{d.nowLine}}" hint-placeholder-val="{{false}}"><div style="{{d.nowStyle}}"></div></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+  <sc-if value="{{agList}}" hint-placeholder-val="{{false}}">
   <div ontouchstart="{{agTs}}" ontouchmove="{{agTm}}" ontouchend="{{agTe}}" style="touch-action:pan-y;flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-height:0">
     <sc-for list="{{agendaDays}}" as="d" hint-placeholder-count="7">
       <div style="display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0">
@@ -593,6 +619,7 @@ main > *{animation:fadeUp .35s ease both}
       </div>
     </sc-for>
   </div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
@@ -915,7 +942,7 @@ main > *{animation:fadeUp .35s ease both}
     <div style="display:flex;align-items:center;gap:12px">
       <span style="width:72px;font-size:13px;font-weight:600;color:{{th.muted}}">Journée</span>
       <button onClick="{{toggleEvtAll}}" aria-label="Journée entière" aria-pressed="{{evtAllPressed}}" style="{{evtAllTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
-      <sc-if value="{{evtHasTime}}" hint-placeholder-val="{{true}}"><span style="font-size:13px;font-weight:600;color:{{th.muted}};margin-left:12px">Heure</span><input id="evt-time" type="time" value="{{evtTime}}" onChange="{{onEvtTime}}" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}}"></sc-if>
+      <sc-if value="{{evtHasTime}}" hint-placeholder-val="{{true}}"><span style="font-size:13px;font-weight:600;color:{{th.muted}};margin-left:12px">De</span><input id="evt-time" type="time" value="{{evtTime}}" onChange="{{onEvtTime}}" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}}"><span style="font-size:13px;font-weight:600;color:{{th.muted}}">à</span><input id="evt-time-end" type="time" value="{{evtTimeEnd}}" onChange="{{onEvtTimeEnd}}" aria-label="Heure de fin" style="height:44px;border:0;border-radius:14px;background:{{th.soft}};padding:0 14px;font-size:15px;color:{{th.text}}"></sc-if>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
       <span style="width:72px;font-size:13px;font-weight:600;color:{{th.muted}}">Répéter</span>
@@ -1754,16 +1781,16 @@ class Component extends DCLogic {
     return null;
   }
   normEvt(e) { const o = Object.assign({}, e); delete o.every; delete o.day; if (!o.rep) delete o.until; return o; }
-  openEvtForm(e, defDate) {
-    if (!e) { this.setState({ addEvt: true, evtEdit: null, evtTitle: '', evtPlace: '', evtTime: '18:00', evtDate: defDate || this.iso(new Date()), evtEnd: '', evtAll: false, evtRep: '', evtUntil: '', evtWho: 'all', evtSel: null }); return; }
+  openEvtForm(e, defDate, t1, t2) {
+    if (!e) { this.setState({ addEvt: true, evtEdit: null, evtTitle: '', evtPlace: '', evtTime: t1 || '18:00', evtTimeEnd: t2 || (t1 ? '' : '19:00'), evtDate: defDate || this.iso(new Date()), evtEnd: '', evtAll: false, evtRep: '', evtUntil: '', evtWho: 'all', evtSel: null }); return; }
     // ancien événement hebdomadaire sans date : on l'ancre sur l'occurrence affichée
     const date = e.date || this.state.evtSelOcc || this.iso(new Date());
-    this.setState({ addEvt: true, evtEdit: e.id, evtTitle: e.title, evtPlace: e.place || '', evtTime: e.time && /^\d/.test(e.time) ? e.time : '18:00', evtDate: date, evtEnd: e.end || '',
+    this.setState({ addEvt: true, evtEdit: e.id, evtTitle: e.title, evtPlace: e.place || '', evtTime: e.time && /^\d/.test(e.time) ? e.time : '18:00', evtTimeEnd: e.timeEnd || '', evtDate: date, evtEnd: e.end || '',
       evtAll: !!e.allDay, evtRep: e.rep || (e.every ? 'week' : ''), evtUntil: e.until || '', evtWho: e.who || 'all', evtSel: null });
   }
   evtWhen(e, DN) {
     const f = (v) => this.parseD(v).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    const hour = e.allDay || !e.time || e.time === 'Journée' ? 'toute la journée' : 'à ' + e.time;
+    const hour = e.allDay || !e.time || e.time === 'Journée' ? 'toute la journée' : e.timeEnd ? 'de ' + e.time + ' à ' + e.timeEnd : 'à ' + e.time;
     if (e.every && !e.rep) return 'Chaque ' + DN[e.day] + ' ' + hour;
     const R = { day: 'Chaque jour', week: 'Chaque ' + (e.date ? DN[(this.parseD(e.date).getDay() + 6) % 7] : 'semaine'), '2week': 'Un ' + (e.date ? DN[(this.parseD(e.date).getDay() + 6) % 7] : 'jour') + ' sur deux', month: 'Chaque mois, le ' + (e.date ? this.parseD(e.date).getDate() : ''), year: 'Chaque année, le ' + (e.date ? this.parseD(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '') };
     let s = e.rep ? R[e.rep] + ' ' + hour : (e.end ? 'Du ' + f(e.date) + ' au ' + f(e.end) : 'Le ' + f(e.date) + ' ' + hour);
@@ -1771,6 +1798,7 @@ class Component extends DCLogic {
     if (e.rep && e.until) s += ', jusqu’au ' + f(e.until);
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
+  scrollAgenda() { setTimeout(() => { const el = document.getElementById('ag-scroll'); if (!el) return; const first = el.querySelector('[data-h0]'); const h0 = first ? +first.getAttribute('data-h0') : 7; const h = Math.max(h0, new Date().getHours() - 1); el.scrollTop = (h - h0) * 52; }, 60); }
   parseD(v) { const p = String(v).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
   eventsThisWeek(off) {
     const m = this.weekMonday(off);
@@ -2338,7 +2366,7 @@ class Component extends DCLogic {
       fetch(this.api('/push'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'notify', code: this.state.famCode, title, body, tag, exceptEndpoint: this.state.pushEndpoint || '' }) }).catch(() => {});
     } catch (e) {}
   }
-  go(tab) { const p = { tab, recipe: null }; if (tab !== this.state.tab) { if (tab === 'agenda') { p.agWeek = 0; p.agDay = null; } if (tab === 'repas') p.mealWeek = 0; } this.setState(p); }
+  go(tab) { const p = { tab, recipe: null }; if (tab !== this.state.tab) { if (tab === 'agenda') { p.agWeek = 0; p.agDay = null; this.scrollAgenda(); } if (tab === 'repas') p.mealWeek = 0; } this.setState(p); }
   addItem(label) {
     const l = (label || '').trim();
     if (!l) return;
@@ -2475,6 +2503,41 @@ class Component extends DCLogic {
     const decorate = (e) => Object.assign({}, e, { pick: () => this.setState({ evtSel: e.id, evtSelOcc: e.occ }), title: e.title + (e.part ? ' (' + e.part + ')' : ''), tint: mem[e.who].tint, color: mem[e.who].color, initial: mem[e.who].initial, sub: e.place || mem[e.who].name });
     const byTime = (a, b) => { const x = a.sortT || a.time, y = b.sortT || b.time; return x < y ? -1 : x > y ? 1 : 0; };
     const todayList = allEvents.filter((e) => e.day === todayIdx).sort(byTime).map(decorate);
+    // Vue « Heures » : créneaux d'une heure, événements placés selon leur horaire
+    const HH = 52, toM = (t) => { const a = String(t || '').split(':'); return +a[0] * 60 + +(a[1] || 0); };
+    const timed = agEvents.filter((e) => !st.hidden[e.who] && /^\d/.test(e.time || ''));
+    let h0 = 7, h1 = 22;
+    timed.forEach((e) => { const a = toM(e.time), b = e.timeEnd ? toM(e.timeEnd) : a + 60; h0 = Math.min(h0, Math.floor(a / 60)); h1 = Math.max(h1, Math.ceil(Math.max(b, a + 30) / 60)); });
+    h1 = Math.min(24, h1);
+    const gHours = []; for (let h = h0; h < h1; h++) gHours.push({ label: String(h).padStart(2, '0') + ':00', style: 'height:' + HH + 'px;font-size:11px;font-weight:600;color:' + th.muted + ';text-align:right;padding-right:6px;box-sizing:border-box;transform:translateY(-7px)' });
+    const gridDays = this.days.map((d, i) => {
+      const date = this.iso(agWd[i]);
+      const isToday = agOff === 0 && i === todayIdx, isSel = i === agSel;
+      const evs = timed.filter((e) => e.day === i).map((e) => { const a = toM(e.time); let b = e.timeEnd ? toM(e.timeEnd) : a + 60; if (b <= a) b = a + 60; return { e, a, b }; }).sort((x, y) => x.a - y.a || y.b - x.b);
+      // colonnes pour les événements qui se chevauchent
+      const lanes = []; let cluster = [], cEnd = -1;
+      const flush = () => { const n = Math.max(1, ...cluster.map((x) => x.lane + 1)); cluster.forEach((x) => { x.n = n; }); cluster = []; };
+      evs.forEach((x) => {
+        if (x.a >= cEnd && cluster.length) { flush(); lanes.length = 0; }
+        let l = lanes.findIndex((end) => end <= x.a); if (l < 0) { l = lanes.length; lanes.push(x.b); } else lanes[l] = x.b;
+        x.lane = l; cluster.push(x); cEnd = Math.max(cEnd, x.b);
+      });
+      if (cluster.length) flush();
+      const allDay = agEvents.filter((e) => e.day === i && !st.hidden[e.who] && !/^\d/.test(e.time || '')).map(decorate);
+      return {
+        d: d.d, n: String(agWd[i].getDate()), pickDay: () => this.setState({ agDay: this.state.agDay === i ? null : i }),
+        headStyle: 'height:46px;width:100%;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;' + (isToday ? 'background:' + th.primary + ';color:#fff' : 'background:transparent;color:' + th.text) + (isSel ? ';box-shadow:0 0 0 3px ' + th.accent : ''),
+        allDay: allDay.map((e) => Object.assign({}, e, { style: 'height:24px;border:0;border-radius:8px;padding:0 6px;font-size:12px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;background:' + e.tint + ';color:#17262C;border-left:4px solid ' + e.color })),
+        slots: gHours.map((g, k) => {
+          const h = h0 + k, t1 = String(h).padStart(2, '0') + ':00', t2 = String(Math.min(h + 1, 23)).padStart(2, '0') + (h + 1 > 23 ? ':59' : ':00');
+          return { label: 'Créer un événement le ' + d.d + ' ' + agWd[i].getDate() + ' à ' + t1, pick: () => this.openEvtForm(null, date, t1, t2), style: 'display:block;width:100%;height:' + HH + 'px;border:0;border-top:1px solid ' + (st.dark ? '#26323A' : '#E6ECEA') + ';background:' + (isToday ? (st.dark ? 'rgba(255,255,255,0.03)' : 'rgba(244,163,64,0.06)') : 'transparent') + ';padding:0' };
+        }),
+        evs: evs.map((x) => { const de = decorate(x.e); const top = (x.a - h0 * 60) / 60 * HH, hgt = Math.max(24, (x.b - x.a) / 60 * HH - 3); const w = 100 / x.n;
+          return Object.assign({}, de, { range: x.e.time + (x.e.timeEnd ? '–' + x.e.timeEnd : ''), small: hgt < 44, big: hgt >= 44,
+            style: 'position:absolute;top:' + (top + 1) + 'px;height:' + hgt + 'px;left:calc(' + (x.lane * w) + '% + 2px);width:calc(' + w + '% - 4px);box-sizing:border-box;border:0;border-radius:10px;padding:4px 7px;text-align:left;overflow:hidden;background:' + de.tint + ';color:#17262C;border-left:4px solid ' + de.color + ';z-index:2' }); }),
+        nowLine: isToday && now.getHours() >= h0 && now.getHours() < h1, nowStyle: 'position:absolute;left:0;right:0;top:' + ((now.getHours() * 60 + now.getMinutes() - h0 * 60) / 60 * HH) + 'px;height:2px;background:#E0607E;z-index:3;pointer-events:none'
+      };
+    });
     const agendaDays = this.days.map((d, i) => {
       const evs = agEvents.filter((e) => e.day === i && !st.hidden[e.who]).sort(byTime).map(decorate);
       const isToday = agOff === 0 && i === todayIdx, isSel = i === agSel;
@@ -2690,6 +2753,10 @@ class Component extends DCLogic {
       agendaDays, filters,
       addEvt: st.addEvt,
       openAddEvt: () => this.openEvtForm(null, this.iso(agSel >= 0 ? agWd[agSel] : (agOff === 0 ? now : agWd[0]))),
+      gridDays, gHours, gH0: String(h0), agGrid: (st.agView || 'grid') === 'grid', agList: st.agView === 'list', gridH: (gHours.length * HH) + 'px',
+      agViewGrid: () => { this.setState({ agView: 'grid' }); this.scrollAgenda(); }, agViewList: () => this.setState({ agView: 'list' }),
+      agVGStyle: 'height:40px;padding:0 14px;border:0;border-radius:12px;font-weight:600;font-size:13px;' + ((st.agView || 'grid') === 'grid' ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.card + ';color:' + th.text),
+      agVLStyle: 'height:40px;padding:0 14px;border:0;border-radius:12px;font-weight:600;font-size:13px;' + (st.agView === 'list' ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.card + ';color:' + th.text),
       agLabel, agRel, agIsNow: agOff === 0, agNotNow: agOff !== 0, agPrev: agMove(-1), agNext: agMove(1), agToday: () => this.setState({ agWeek: 0, agDay: null }),
       agDate: this.iso(agSel >= 0 ? agWd[agSel] : (agOff === 0 ? now : agWd[0])),
       onAgDate: (e) => {
@@ -2709,7 +2776,11 @@ class Component extends DCLogic {
       closeAddEvt: () => this.setState({ addEvt: false, evtEdit: null }),
       deleteEditing: () => { const id = this.state.evtEdit; this.setState({ events: this.state.events.filter((e) => e.id !== id), addEvt: false, evtEdit: null }); this.chime('tick'); this.toastMsg('Événement supprimé'); },
       evtTitle: st.evtTitle, onEvtTitle: (e) => this.setState({ evtTitle: e.target.value }),
-      evtTime: st.evtTime, onEvtTime: (e) => this.setState({ evtTime: e.target.value }),
+      evtTime: st.evtTime, onEvtTime: (e) => { const v = e.target.value, S = this.state; const p = (x) => { const a = String(x || '').split(':'); return +a[0] * 60 + +(a[1] || 0); };
+        // l'heure de fin suit l'heure de début (même durée)
+        const dur = S.evtTimeEnd && p(S.evtTimeEnd) > p(S.evtTime) ? p(S.evtTimeEnd) - p(S.evtTime) : 60; const m = Math.min(p(v) + dur, 23 * 60 + 59);
+        this.setState({ evtTime: v, evtTimeEnd: v ? String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') : S.evtTimeEnd }); },
+      evtTimeEnd: st.evtTimeEnd || '', onEvtTimeEnd: (e) => this.setState({ evtTimeEnd: e.target.value }),
       evtPlace: st.evtPlace || '', onEvtPlace: (e) => this.setState({ evtPlace: e.target.value }),
       evtDate: st.evtDate || this.iso(now), onEvtDate: (e) => { const v = e.target.value; if (v) this.setState({ evtDate: v, evtEnd: this.state.evtEnd && this.state.evtEnd < v ? '' : this.state.evtEnd }); },
       evtEnd: st.evtEnd || '', onEvtEnd: (e) => this.setState({ evtEnd: e.target.value }),
@@ -2724,7 +2795,7 @@ class Component extends DCLogic {
         if (!t) { this.toastMsg('Donnez un titre à l’événement'); return; }
         const date = S.evtDate || this.iso(new Date());
         const ev = this.normEvt({ id: S.evtEdit || 'ev' + Date.now(), title: t, place: (S.evtPlace || '').trim(), who: S.evtWho || 'all',
-          date, end: S.evtEnd && S.evtEnd > date ? S.evtEnd : '', allDay: !!S.evtAll, time: S.evtAll ? '' : (S.evtTime || '12:00'),
+          date, end: S.evtEnd && S.evtEnd > date ? S.evtEnd : '', allDay: !!S.evtAll, time: S.evtAll ? '' : (S.evtTime || '12:00'), timeEnd: !S.evtAll && S.evtTimeEnd && S.evtTimeEnd > (S.evtTime || '12:00') ? S.evtTimeEnd : '',
           rep: S.evtRep || '', until: S.evtRep && S.evtUntil && S.evtUntil >= date ? S.evtUntil : '', skip: S.evtEdit ? ((S.events.find((x) => x.id === S.evtEdit) || {}).skip || []) : [] });
         const events = S.evtEdit ? S.events.map((x) => (x.id === S.evtEdit ? ev : x)) : S.events.concat([ev]);
         this.setState({ events, addEvt: false, evtEdit: null, evtSel: null });

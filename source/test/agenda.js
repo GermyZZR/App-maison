@@ -8,7 +8,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const nav = (t) => p.evaluate((t) => [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim() === t).click(), t);
   const btn = (sel) => p.evaluate((sel) => document.querySelector(sel).click(), sel);
   const head = () => p.evaluate(() => [...document.querySelectorAll('main h1')].find((h) => h.textContent.includes('Agenda')).parentElement.parentElement.innerText.replace(/\s+/g, ' ').slice(0, 120));
-  await nav('Agenda'); await wait(500);
+  await nav('Agenda'); await wait(500); await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Liste').click()); await wait(200);
   console.log('1', await head());
   await p.screenshot({ path: 'test/out/ag_now.png' });
   await btn('button[aria-label="Semaine suivante"]'); await wait(300);
