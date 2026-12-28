@@ -828,7 +828,7 @@ main > *{animation:fadeUp .35s ease both}
   <button onClick="{{closeRecipe}}" aria-label="Fermer la recette" style="position:absolute;inset:0;border:0;background:rgba(23,38,43,0.45)"></button>
   <aside class="slideIn" style="position:absolute;top:0;right:0;bottom:0;width:470px;background:{{th.card}};border-radius:28px 0 0 28px;padding:24px;display:flex;flex-direction:column;gap:16px;overflow:auto">
     <div style="position:relative;height:200px;flex-shrink:0;border-radius:22px;background:{{recipe.bg}};display:flex;align-items:center;justify-content:center">
-      <sc-if value="{{recipe.img}}" hint-placeholder-val="{{false}}"><img src="{{recipe.img}}" alt="Photo du plat" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:22px"></sc-if><sc-if value="{{recipe.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="176" height="176" role="img" aria-label="Illustration du plat"><circle cx="60" cy="60" r="56" fill="#fff"/><circle cx="60" cy="60" r="45" fill="none" stroke="#E7ECEA" stroke-width="2"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{recipe.c}}"/><circle cx="47" cy="54" r="8" fill="{{recipe.c2}}"/><circle cx="71" cy="67" r="6" fill="{{recipe.c2}}"/><circle cx="66" cy="49" r="4" fill="{{recipe.c3}}"/><path d="M41 74 q19 10 38 0" stroke="{{recipe.c3}}" stroke-width="3" fill="none" stroke-linecap="round"/></svg></sc-if>
+      <sc-if value="{{recipe.isPhoto}}" hint-placeholder-val="{{false}}"><img src="{{recipe.img}}" alt="Photo du plat" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:22px"></sc-if><sc-if value="{{recipe.noPhoto}}" hint-placeholder-val="{{true}}"><img src="{{recipe.art}}" alt="Illustration du plat" width="190" height="190"></sc-if>
       <button onClick="{{closeRecipe}}" aria-label="Fermer" style="position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:{{th.card}};color:{{th.text}};display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div>
@@ -1943,7 +1943,13 @@ class Component extends DCLogic {
     });
     m.none = { id: 'none', t: 'À choisir', time: '', ing: [], steps: [], serv: 4, c: '#D5DCD9', c2: '#C2CBC7', c3: '#AFBAB5', bg: '#E6EBE9', veg: false, quick: true, uses: [], none: true };
     const urls = this.state.dishUrls || {};
-    Object.keys(m).forEach((id) => { const x = m[id]; x.img = urls[id] || ''; x.noImg = !x.img; if (!x.serv) x.serv = 4; });
+    // pas de photo : un dessin choisi d'après le nom du plat (poulet, soupe, pâtes, poisson…)
+    Object.keys(m).forEach((id) => {
+      const x = m[id];
+      x.isPhoto = !!urls[id]; x.noPhoto = !x.isPhoto;
+      x.art = x.none || !window.__dishArt ? '' : window.__dishArt(x.t, [x.c, x.c2]);
+      x.img = urls[id] || x.art; x.noImg = !x.img; if (!x.serv) x.serv = 4;
+    });
     this.meals = m;
   }
   mealOf(id) { return this.meals[id] || this.meals.none; }
@@ -2526,7 +2532,7 @@ class Component extends DCLogic {
     const miniList = allOpen.slice(0, 4).map((it) => ({ label: it.label, toggle: () => this.toggleItem(it.id) }));
 
     const r = st.recipe ? this.meals[st.recipe] : null;
-    const recipe = r ? Object.assign({}, r, { ing: this.ingOf(r), steps: r.steps.map((s, i) => ({ n: i + 1, s })) }) : { t: '', time: '', bg: '#fff', c: '#fff', c2: '#fff', c3: '#fff', ing: [], steps: [], img: '', noImg: true };
+    const recipe = r ? Object.assign({}, r, { ing: this.ingOf(r), steps: r.steps.map((s, i) => ({ n: i + 1, s })) }) : { t: '', time: '', bg: '#fff', c: '#fff', c2: '#fff', c3: '#fff', ing: [], steps: [], img: '', noImg: true, isPhoto: false, noPhoto: true, art: '' };
     const added = !!(r && st.added[r.id]);
 
     const slide = this.slides[st.slide % this.slides.length];
