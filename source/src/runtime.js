@@ -275,7 +275,7 @@ function editDock() {
     dock.style.display = 'none';
     window.__dockOpen = false;
     if (field) field.blur();
-    if (submit && t && t.tagName === 'INPUT') setTimeout(() => t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })), 40);
+    // OK ou Entrée valident seulement ce champ : rien d'autre n'est envoyé au formulaire
     target = null;
     setTimeout(() => window.dispatchEvent(new Event('resize')), 350);
   };
