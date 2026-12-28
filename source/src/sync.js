@@ -160,10 +160,23 @@ export function createSync(comp, schedule) {
     return r;
   }
   const rpc = (path, arg) => call((t) => fetch(API.rpc + path, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(arg) }));
+  // traduit une réponse d'erreur Dropbox en explication claire
+  async function fail(r, what) {
+    let t = ''; try { t = await r.text(); } catch (x) {}
+    const e = new Error(what + ' ' + r.status + ' ' + t.slice(0, 160));
+    if (/missing_scope/.test(t)) e.why = 'Permissions Dropbox manquantes. Dans la console Dropbox, onglet Permissions : cochez files.metadata.read, files.content.read et files.content.write, cliquez sur Submit, puis ici « Déconnecter » et « Connecter Dropbox » à nouveau.';
+    else if (/invalid_access_token|expired_access_token/.test(t) || r.status === 401) { e.auth = true; }
+    else if (/insufficient_space/.test(t)) e.why = 'Dropbox est plein : libérez de la place.';
+    else if (/disallowed_name|malformed_path/.test(t)) e.why = 'Chemin de fichier refusé par Dropbox (' + what + ').';
+    else if (r.status === 400 && /app.*disabled|app_id/i.test(t)) e.why = 'Application Dropbox désactivée ou clé incorrecte : vérifiez l’App key.';
+    else if (r.status === 429) e.why = 'Dropbox demande de patienter (trop de requêtes). Nouvel essai bientôt.';
+    else e.why = 'Dropbox a répondu « ' + (t.replace(/[{}"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || ('erreur ' + r.status)) + ' ».';
+    throw e;
+  }
   const getMeta = async () => {
     const r = await rpc('/files/get_metadata', { path: FILE });
-    if (r.status === 409) return null;
-    if (!r.ok) throw new Error('meta ' + r.status);
+    if (r.status === 409) { const t = await r.clone().text().catch(() => ''); if (/not_found/.test(t)) return null; return fail(r, 'lecture'); }
+    if (!r.ok) return fail(r, 'lecture');
     return r.json();
   };
   const downloadRaw = (path) => call((t) => fetch(API.content + '/files/download', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Dropbox-API-Arg': JSON.stringify({ path }) } }));
@@ -179,7 +192,7 @@ export function createSync(comp, schedule) {
       const blob = await window.PhotoStore.dishGet(id);
       if (blob) {
         const r = await uploadRaw(DIR + '/photos/' + id + '.jpg', blob, { '.tag': 'overwrite' });
-        if (!r.ok) throw new Error('photo ' + r.status);
+        if (!r.ok) await fail(r, 'photo');
       }
       delete pending[id]; savePending();
     }
@@ -204,7 +217,7 @@ export function createSync(comp, schedule) {
         let changed = false;
         if (meta && meta.rev !== S.rev) {
           const res = await downloadRaw(FILE);
-          if (!res.ok) throw new Error('download ' + res.status);
+          if (!res.ok) await fail(res, 'téléchargement');
           const remote = JSON.parse(await res.text());
           if (remote && remote.v === 2) changed = merge(remote, !S.linked);
           S.rev = meta.rev;
@@ -213,8 +226,8 @@ export function createSync(comp, schedule) {
         if (changed) { schedule(); if (comp.toastMsg && S.announce) comp.toastMsg('Mis à jour depuis un autre appareil'); }
         if (meta && !needPush()) break;
         const up = await uploadRaw(FILE, buildDoc(), meta ? { '.tag': 'update', update: meta.rev } : { '.tag': 'add' });
-        if (up.status === 409) { S.rev = null; continue; }
-        if (!up.ok) throw new Error('upload ' + up.status);
+        if (up.status === 409) { const t = await up.clone().text().catch(() => ''); if (/conflict|update/.test(t) && !/missing_scope|insufficient/.test(t)) { S.rev = null; continue; } await fail(up, 'envoi'); }
+        if (!up.ok) await fail(up, 'envoi');
         const j = await up.json();
         S.rev = j.rev;
         SYNC_KEYS.forEach((k) => { const E = S.E[k] || {}; const R = S.R[k] || (S.R[k] = {}); Object.keys(E).forEach((id) => { R[id] = E[id].t; }); });
@@ -228,7 +241,7 @@ export function createSync(comp, schedule) {
     } catch (e) {
       console.warn('sync', e && e.message);
       if (e.auth) { auth.refresh = ''; auth.access = ''; saveAuth(); ui.status = 'Connexion Dropbox expirée : reconnectez-vous.'; }
-      else ui.status = navigator.onLine === false ? 'Hors ligne : les modifications partiront au retour du réseau.' : 'Synchro impossible pour l’instant, nouvel essai bientôt.';
+      else ui.status = navigator.onLine === false ? 'Hors ligne : les modifications partiront au retour du réseau.' : (e && e.why ? 'Synchro impossible : ' + e.why : 'Synchro impossible pour l’instant (' + ((e && e.message) || 'erreur') .slice(0, 60) + '), nouvel essai bientôt.');
     } finally {
       ui.busy = false;
       schedule();

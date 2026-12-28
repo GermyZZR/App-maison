@@ -10,6 +10,8 @@ http.createServer((req, res) => {
     const send = (code, obj, raw) => { res.writeHead(code, Object.assign({ 'Content-Type': raw ? 'application/octet-stream' : 'application/json' }, cors)); res.end(raw ? obj : JSON.stringify(obj)); };
     const u = req.url;
     if (u === '/__state') { const f = files['/App Maison/maison.json']; return send(200, { rev: revs['/App Maison/maison.json'] || 0, file: f && JSON.parse(f.toString()), photos: Object.keys(files).filter((k) => k.indexOf('/photos/') > 0), log }); }
+    if (u === '/__noscope') { global.NOSCOPE = !global.NOSCOPE; return send(200, { noscope: global.NOSCOPE }); }
+    if (global.NOSCOPE && u.indexOf('/2/files/') === 0) return send(401, { error_summary: 'missing_scope/', error: { '.tag': 'missing_scope', required_scope: 'files.content.write' } });
     if (u === '/__reset') { Object.keys(files).forEach((k) => delete files[k]); Object.keys(revs).forEach((k) => delete revs[k]); log.length = 0; return send(200, {}); }
     if (u === '/oauth2/token') return send(200, { access_token: 'acc' + Date.now(), expires_in: 14400 });
     if (u === '/2/files/get_metadata') { const p = JSON.parse(body.toString()).path; log.push('meta'); return files[p] ? send(200, { rev: 'r' + revs[p] }) : send(409, { error_summary: 'path/not_found/' }); }
