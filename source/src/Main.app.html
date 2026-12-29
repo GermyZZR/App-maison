@@ -205,21 +205,21 @@ main > *{animation:fadeUp .35s ease both}
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
         <div style="{{d.headStyle}}"><div style="font-size:13px;font-weight:600">{{d.d}}</div><div style="font-family:Outfit,sans-serif;font-size:24px;font-weight:600;line-height:1.1">{{d.n}}</div></div>
         <div class="{{d.cls}}" style="flex:1;position:relative;display:flex;min-height:0">
-          <button onClick="{{d.openMidi}}" aria-label="Recette : {{d.midi.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.midi.bg}};padding:{{d.cardPad}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
-            <sc-if value="{{d.midi.img}}" hint-placeholder-val="{{false}}"><img src="{{d.midi.img}}" alt="" style="width:{{d.isz}};height:{{d.isz}};border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.midi.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.midi.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.midi.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.midi.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.midi.c3}}"/></svg></sc-if>
+          <button onClick="{{d.openMidi}}" aria-label="Recette : {{d.midi.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.midi.bg}};padding:{{d.midiPad}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
+            <sc-if value="{{d.midi.img}}" hint-placeholder-val="{{false}}"><img src="{{d.midi.img}}" alt="" style="width:{{d.midiIsz}};height:{{d.midiIsz}};border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.midi.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.midi.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.midi.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.midi.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.midi.c3}}"/></svg></sc-if>
             <span style="font-weight:600;font-size:14px;line-height:1.25">{{d.midi.t}}</span>
             <span style="font-size:12px;color:#4A3B2A">{{d.midi.time}}</span>
           </button>
-          <sc-if value="{{d.full}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px"><button onClick="{{d.midiE.open}}" aria-label="{{d.midiE.aria}}" style="{{d.midiE.style}}">{{d.midiE.t}}</button><button onClick="{{d.midiD.open}}" aria-label="{{d.midiD.aria}}" style="{{d.midiD.style}}">{{d.midiD.t}}</button></div></sc-if>
+          <sc-if value="{{d.midiCanAdd}}" hint-placeholder-val="{{false}}"><button onClick="{{d.midiAdd}}" aria-label="Ajouter entrée et dessert" style="position:absolute;left:8px;right:8px;bottom:8px;height:28px;border-radius:9px;font-size:12px;font-weight:600;color:#17262C;background:rgba(255,255,255,0.35);border:1.5px dashed rgba(23,38,44,0.3)">+ Entrée / dessert</button></sc-if><sc-if value="{{d.midiFull}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px"><button onClick="{{d.midiE.open}}" aria-label="{{d.midiE.aria}}" style="{{d.midiE.style}}">{{d.midiE.t}}</button><button onClick="{{d.midiD.open}}" aria-label="{{d.midiD.aria}}" style="{{d.midiD.style}}">{{d.midiD.t}}</button></div></sc-if>
           <button onClick="{{d.lockMidi}}" aria-label="{{d.lockMidiLabel}}" aria-pressed="{{d.lmPressed}}" style="{{d.lockMidiStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
         </div>
         <div class="{{d.cls}}" style="flex:1;position:relative;display:flex;min-height:0">
-          <button onClick="{{d.openSoir}}" aria-label="Recette : {{d.soir.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.soir.bg}};padding:{{d.cardPad}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
-            <sc-if value="{{d.soir.img}}" hint-placeholder-val="{{false}}"><img src="{{d.soir.img}}" alt="" style="width:{{d.isz}};height:{{d.isz}};border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.soir.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.soir.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.soir.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.soir.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.soir.c3}}"/></svg></sc-if>
+          <button onClick="{{d.openSoir}}" aria-label="Recette : {{d.soir.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.soir.bg}};padding:{{d.soirPad}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
+            <sc-if value="{{d.soir.img}}" hint-placeholder-val="{{false}}"><img src="{{d.soir.img}}" alt="" style="width:{{d.soirIsz}};height:{{d.soirIsz}};border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.soir.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.soir.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.soir.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.soir.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.soir.c3}}"/></svg></sc-if>
             <span style="font-weight:600;font-size:14px;line-height:1.25">{{d.soir.t}}</span>
             <span style="font-size:12px;color:#4A3B2A">{{d.soir.time}}</span>
           </button>
-          <sc-if value="{{d.full}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px"><button onClick="{{d.soirE.open}}" aria-label="{{d.soirE.aria}}" style="{{d.soirE.style}}">{{d.soirE.t}}</button><button onClick="{{d.soirD.open}}" aria-label="{{d.soirD.aria}}" style="{{d.soirD.style}}">{{d.soirD.t}}</button></div></sc-if>
+          <sc-if value="{{d.soirCanAdd}}" hint-placeholder-val="{{false}}"><button onClick="{{d.soirAdd}}" aria-label="Ajouter entrée et dessert" style="position:absolute;left:8px;right:8px;bottom:8px;height:28px;border-radius:9px;font-size:12px;font-weight:600;color:#17262C;background:rgba(255,255,255,0.35);border:1.5px dashed rgba(23,38,44,0.3)">+ Entrée / dessert</button></sc-if><sc-if value="{{d.soirFull}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px"><button onClick="{{d.soirE.open}}" aria-label="{{d.soirE.aria}}" style="{{d.soirE.style}}">{{d.soirE.t}}</button><button onClick="{{d.soirD.open}}" aria-label="{{d.soirD.aria}}" style="{{d.soirD.style}}">{{d.soirD.t}}</button></div></sc-if>
           <button onClick="{{d.lockSoir}}" aria-label="{{d.lockSoirLabel}}" aria-pressed="{{d.lsPressed}}" style="{{d.lockSoirStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
         </div>
       </div>
@@ -841,7 +841,7 @@ main > *{animation:fadeUp .35s ease both}
         <span style="background:{{th.soft}};border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600">{{servings}} personnes</span>
         <span style="background:{{th.soft}};border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600">Facile</span>
       </div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{editRecipe}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Modifier la recette</button></sc-if><sc-if value="{{hasSlot}}" hint-placeholder-val="{{false}}"><button onClick="{{changeMeal}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Changer ce repas</button><button onClick="{{removeMeal}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:#C0463D;font-weight:600">Retirer du menu</button></sc-if></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{editRecipe}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Modifier la recette</button></sc-if><sc-if value="{{hasSlot}}" hint-placeholder-val="{{false}}"><button onClick="{{changeMeal}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">Changer ce repas</button><button onClick="{{removeMeal}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:#C0463D;font-weight:600">Retirer du menu</button></sc-if><sc-if value="{{isPlatSlot}}" hint-placeholder-val="{{false}}"><button onClick="{{toggleSlotFull}}" style="height:44px;padding:0 16px;border:0;border-radius:14px;background:{{th.soft}};color:{{th.text}};font-weight:600">{{slotFullLabel}}</button></sc-if></div>
       <div style="display:flex;gap:10px;margin-top:14px"><button onClick="{{openCook}}" style="flex:1;height:56px;border:0;border-radius:16px;background:{{th.accent}};color:#17262C;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Lancer le mode cuisine</button><button onClick="{{listenRecipe}}" aria-label="{{listenRecipeLabel}}" style="{{listenRecipeStyle}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
     </div>
     <div>
@@ -986,7 +986,7 @@ main > *{animation:fadeUp .35s ease both}
       <button onClick="{{toggleGenTmx}}" aria-label="Recettes Thermomix" aria-pressed="{{genTmxPressed}}" style="{{genTmxTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-      <div><div style="font-weight:600;font-size:15px">Repas complets</div><div style="font-size:13px;color:{{th.muted}}">Ajouter une entrée et un dessert à chaque repas</div></div>
+      <div><div style="font-weight:600;font-size:15px">Entrée et dessert à chaque repas</div><div style="font-size:13px;color:{{th.muted}}">Sinon, seulement pour les repas où vous les avez ajoutés</div></div>
       <button onClick="{{toggleFull}}" aria-label="Repas complets" aria-pressed="{{fullPressed}}" style="{{fullTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
@@ -1733,8 +1733,8 @@ class Component extends DCLogic {
         vegCount++;
       }
     }
-    if (st.fullMeal) {
-      // repas complets : une entrée et un dessert pour chaque repas non verrouillé
+    {
+      // repas complets : entrée et dessert pour les repas qui en ont (ou pour tous, selon l'option)
       ['e', 'd'].forEach((c) => {
         const pool = shuffle(Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none && m.course === (c === 'e' ? 'entree' : 'dessert') && (st.genTmx !== false || m.cat !== 'thermomix') && (st.genAir !== false || m.cat !== 'airfryer')));
         if (!pool.length) return;
@@ -1743,7 +1743,8 @@ class Component extends DCLogic {
         let j = 0;
         for (let i = 0; i < 7; i++) ['m', 's'].forEach((t) => {
           const k = i + t + c;
-          if (P.locked[k] || this.mealOf(plan[i + t]).none) return;
+          if (P.locked[k] || this.mealOf(plan[i + t]).none || !(st.fullMeal || plan[i + t + 'f'])) return;
+          plan[i + t + 'f'] = '1';
           let m = null;
           for (let n = 0; n < pool.length && !m; n++) { const x = pool[(j + n) % pool.length]; if (!taken[x.id]) m = x; }
           m = m || pool[j % pool.length]; j++;
@@ -2509,6 +2510,8 @@ class Component extends DCLogic {
       const so = this.mealOf(MP.plan[i + 's']);
       const lm = !!MP.locked[i + 'm'];
       const ls = !!MP.locked[i + 's'];
+      const full = (k) => !this.mealOf(MP.plan[k]).none && !!(MP.plan[k + 'f'] || MP.plan[k + 'e'] || MP.plan[k + 'd']);
+      const addFull = (k) => () => { const P = this.getP(mOff); this.putP(Object.assign({}, P.plan, { [k + 'f']: '1' }), P.locked, null, mOff); this.chime('tick'); };
       const extra = (k, lbl) => {
         const r = this.mealOf(MP.plan[k]);
         return {
@@ -2526,7 +2529,10 @@ class Component extends DCLogic {
         lockMidi: lock(i + 'm'), lockSoir: lock(i + 's'), lockMidiStyle: lockStyle(lm), lockSoirStyle: lockStyle(ls),
         lockMidiLabel: (lm ? 'Déverrouiller ' : 'Garder ') + mi.t, lockSoirLabel: (ls ? 'Déverrouiller ' : 'Garder ') + so.t,
         lmPressed: lm ? 'true' : 'false', lsPressed: ls ? 'true' : 'false',
-        full: !!st.fullMeal, cardPad: st.fullMeal ? '8px 8px 74px' : '12px 8px', isz: st.fullMeal ? '64px' : '84px',
+        midiFull: full(i + 'm'), soirFull: full(i + 's'), midiCanAdd: !full(i + 'm') && !mi.none, soirCanAdd: !full(i + 's') && !so.none,
+        midiPad: full(i + 'm') ? '8px 8px 74px' : !mi.none ? '8px 8px 44px' : '12px 8px', soirPad: full(i + 's') ? '8px 8px 74px' : !so.none ? '8px 8px 44px' : '12px 8px',
+        midiIsz: full(i + 'm') ? '64px' : '84px', soirIsz: full(i + 's') ? '64px' : '84px',
+        midiAdd: addFull(i + 'm'), soirAdd: addFull(i + 's'),
         midiE: extra(i + 'me', 'Entrée'), midiD: extra(i + 'md', 'Dessert'), soirE: extra(i + 'se', 'Entrée'), soirD: extra(i + 'sd', 'Dessert')
       };
     });
@@ -2544,7 +2550,7 @@ class Component extends DCLogic {
     const nextOnPlan = nPlan === st.plan;
     const tonight = this.mealOf(nPlan[nSlot]);
     const tE = this.mealOf(nPlan[nSlot + 'e']), tD = this.mealOf(nPlan[nSlot + 'd']);
-    const tonightExtra = st.fullMeal && !tonight.none && (!tE.none || !tD.none) ? [tE.none ? '' : 'Entrée : ' + tE.t, tD.none ? '' : 'Dessert : ' + tD.t].filter(Boolean).join(' · ') : '';
+    const tonightExtra = !tonight.none && (!tE.none || !tD.none) ? [tE.none ? '' : 'Entrée : ' + tE.t, tD.none ? '' : 'Dessert : ' + tD.t].filter(Boolean).join(' · ') : '';
 
     const tasks = st.tasks.filter((t) => mem[t.who] && (!t.days || !t.days.length || t.days.indexOf(todayIdx) >= 0)).map((t) => {
       const done = !!st.done[t.id];
@@ -2991,6 +2997,7 @@ class Component extends DCLogic {
         const k = this.state.slot; if (!k) return;
         const P = this.getP(); const plan = Object.assign({}, P.plan), locked = Object.assign({}, P.locked);
         delete plan[k]; delete locked[k];
+        if (/^\d[ms]$/.test(k)) ['e', 'd', 'f'].forEach((c) => { delete plan[k + c]; delete locked[k + c]; });
         this.putP(plan, locked, { recipe: null, slot: null });
         this.chime('tick'); this.toastMsg('Repas retiré du menu');
       },
@@ -3010,14 +3017,23 @@ class Component extends DCLogic {
       mwNext: () => this.setState({ mealWeek: Math.min(8, (this.state.mealWeek || 0) + 1) }),
       mwPrevStyle: 'width:52px;height:52px;border:0;border-radius:16px;background:' + th.card + ';color:' + th.text + ';font-size:24px;font-weight:700;' + (mOff > 0 ? '' : 'opacity:.35'),
       mwNextStyle: 'width:52px;height:52px;border:0;border-radius:16px;background:' + th.card + ';color:' + th.text + ';font-size:24px;font-weight:700;' + (mOff < 8 ? '' : 'opacity:.35'),
-      mwEmpty: !Object.keys(MP.plan).some((k) => MP.plan[k] && MP.plan[k] !== 'none'),
+      mwEmpty: !Object.keys(MP.plan).some((k) => !/f$/.test(k) && MP.plan[k] && MP.plan[k] !== 'none'),
       clearWeek: () => {
         const t = Date.now();
         if (!this.state.clearAsk || t - this.state.clearAsk > 4000) { this.setState({ clearAsk: t }); this.toastMsg('Touchez encore « Vider » pour effacer les menus de cette semaine'); return; }
         this.putP({}, {}, { clearAsk: 0 }); this.chime('tick'); this.toastMsg('Semaine vidée');
       },
       clearLabel: st.clearAsk && Date.now() - st.clearAsk < 4000 ? 'Confirmer ?' : 'Vider',
-      hasSlot: !!st.slot, editRecipe: () => this.openEditor(this.state.recipe), canEdit: !!(r && !r.none),
+      hasSlot: !!st.slot, isPlatSlot: !!(st.slot && /^\d[ms]$/.test(st.slot)),
+      slotFullLabel: (() => { const k = st.slot; if (!k) return ''; const P = this.getP(); return P.plan[k + 'f'] || P.plan[k + 'e'] || P.plan[k + 'd'] ? 'Sans entrée ni dessert' : '+ Entrée et dessert'; })(),
+      toggleSlotFull: () => {
+        const k = this.state.slot; if (!k) return;
+        const P = this.getP(); const plan = Object.assign({}, P.plan), locked = Object.assign({}, P.locked);
+        if (plan[k + 'f'] || plan[k + 'e'] || plan[k + 'd']) { ['e', 'd', 'f'].forEach((c) => { delete plan[k + c]; delete locked[k + c]; }); this.toastMsg('Entrée et dessert retirés'); }
+        else { plan[k + 'f'] = '1'; this.toastMsg('Choisissez l’entrée et le dessert sur la carte du repas'); }
+        this.putP(plan, locked, null); this.chime('tick');
+      },
+      editRecipe: () => this.openEditor(this.state.recipe), canEdit: !!(r && !r.none),
       pickOpen: st.pickOpen, closePick: () => this.setState({ pickOpen: false, pickSlot: null }),
       pickQ: st.pickQ, onPickQ: (e) => this.setState({ pickQ: e.target.value }), pickList, noPick: !pickList.length,
       pickCats: (pCourse ? [['', pCourse === 'entree' ? 'Entrées' : 'Desserts'], ['all', 'Toutes les recettes']] : [['', 'Toutes'], ['classique', 'Classiques'], ['thermomix', 'Thermomix'], ['airfryer', 'Air fryer'], ['perso', 'Mes recettes']]).map(([k, l]) => ({ label: l, pick: () => this.setState({ pickCat: k }), style: 'height:38px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;border:0;flex-shrink:0;' + (pc === k ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text) })),

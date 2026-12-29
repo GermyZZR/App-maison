@@ -1,0 +1,30 @@
+const puppeteer=require('/home/claude/build/node_modules/puppeteer-core');
+const sl=(n)=>new Promise(r=>setTimeout(r,n));
+(async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const errs=[];
+const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));await p.setViewport({width:1280,height:800});
+await p.goto('http://localhost:8765/');await sl(1500);
+const click=(txt)=>p.evaluate((txt)=>{const e=[...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.textContent).trim().startsWith(txt));if(!e)return false;e.click();return true},txt);
+const pills=()=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>/^(Entrée|Dessert) :/.test(b.getAttribute('aria-label')||'')).map(b=>b.getAttribute('aria-label')));
+await p.evaluate(()=>[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()==='Repas').click());await sl(400);
+console.log('boutons + :',await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.getAttribute('aria-label')==='Ajouter entrée et dessert').length));
+await click('Ajouter entrée et dessert');await sl(400);
+console.log('après + :',await pills());
+await click('Menus auto');await sl(300);await click('Générer');await sl(700);
+console.log('après génération :',await pills());
+// retirer via la fiche du plat
+await p.evaluate(()=>document.querySelector('main button[aria-label^="Recette"]').click());await sl(400);
+console.log('fiche :',await click('Sans entrée ni dessert'));await sl(400);
+console.log('après retrait :',(await pills()).length);
+await click('Fermer');await sl(300);
+// via la fiche, ajouter sur le soir de mercredi
+await p.evaluate(()=>[...document.querySelectorAll('main button[aria-label^="Recette"]')][5].click());await sl(400);
+await click('+ Entrée et dessert');await sl(400);await click('Fermer');await sl(300);
+console.log('soir mer :',await pills());
+await p.screenshot({path:'test/out/c2.png'});
+const q=await b.newPage();q.on('pageerror',e=>errs.push(e.message));await q.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await q.goto('http://localhost:8765/');await sl(800);
+await q.evaluate((s)=>{localStorage.setItem('maison.v1',s)},await p.evaluate(()=>localStorage.getItem('maison.v1')));await q.reload();await sl(1500);
+await q.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Plus tard');x&&x.click()});await sl(300);
+await q.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/^(Repas|Menus)$/.test(b.textContent.trim())).click());await sl(600);
+await q.screenshot({path:'test/out/c2p.png'});
+console.log('errors',errs);await b.close()})();
