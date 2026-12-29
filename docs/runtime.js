@@ -176,7 +176,7 @@ window.PhotoStore = PhotoStore;
 const STORE = 'maison.v1';
 const KEYS = ['cals', 'extEvents', 'famCode', 'pushOn', 'pushEndpoint', 'calWho', 'myRecipes', 'me', 'meAsked', 'aisles', 'freq', 'rewards', 'redeemed', 'remindSeen', 'seasonTheme', 'seasonFx', 'seasonPreview', 'lite', 'nightMode', 'camWake', 'ecoDelay', 'offDelay', 'health', 'plans', 'catMap', 'catV', 'agView', 'binSched', 'members', 'tasks', 'events', 'plan', 'locked', 'checked', 'extra', 'done', 'added', 'palette', 'dark', 'veilleMenu', 'veilleDelay',
   'source', 'defisOn', 'goal', 'servings', 'hidden', 'fridge', 'saved', 'notes', 'status', 'photo', 'binsDone', 'maint', 'walks', 'bowls',
-  'kibble', 'sounds', 'autoRead', 'genQuick', 'genVeg', 'genFridge', 'genTmx', 'genAir', 'lastDay', 'lastWeek'];
+  'kibble', 'sounds', 'autoRead', 'genQuick', 'genVeg', 'genFridge', 'genTmx', 'genAir', 'fullMeal', 'lastDay', 'lastWeek'];
 const pad2 = (n) => String(n).padStart(2, '0');
 const isoDay = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 const mondayOf = (d) => { const m = new Date(d); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return isoDay(m); };

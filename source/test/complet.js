@@ -1,0 +1,35 @@
+const puppeteer=require('/home/claude/build/node_modules/puppeteer-core');
+const sl=(n)=>new Promise(r=>setTimeout(r,n));
+(async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const errs=[];
+const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));await p.setViewport({width:1280,height:800});
+await p.goto('http://localhost:8765/');await sl(1500);
+const click=(sel,txt)=>p.evaluate((sel,txt)=>{const e=[...document.querySelectorAll(sel)].find(b=>(b.getAttribute('aria-label')||b.textContent).trim().startsWith(txt));if(!e)return false;e.click();return true},sel,txt);
+await click('nav button','Repas');await sl(400);
+await click('button','Menus auto');await sl(400);
+console.log('toggle',await click('button','Repas complets'));await sl(200);
+await click('button','Générer');await sl(800);
+const pills=await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>/^(Entrée|Dessert) :/.test(b.getAttribute('aria-label')||'')).map(b=>b.getAttribute('aria-label')));
+console.log('pills',pills.length,pills.slice(0,4));
+const dup=new Set(pills.filter(x=>x.startsWith('Entrée')));console.log('entrées distinctes',dup.size);
+await p.screenshot({path:'test/out/complet_grid.png'});
+// retirer une entrée puis la rechoisir via le picker
+await click('button','Entrée :');await sl(400);await click('button','Retirer du menu');await sl(400);
+const empty=await click('button','Entrée : à choisir');await sl(400);
+const title=await p.evaluate(()=>[...document.querySelectorAll('h2')].map(h=>h.textContent).find(t=>/Choisir/.test(t)));
+const list=await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent.includes('min')&&b.closest('.popA')).length);
+console.log('picker',empty,title,list);
+await p.screenshot({path:'test/out/complet_pick.png'});
+await p.evaluate(()=>[...document.querySelectorAll('.popA button')].find(b=>/Œufs mimosa/.test(b.textContent)).click());await sl(500);
+console.log('recette ouverte',await p.evaluate(()=>[...document.querySelectorAll('h2')].some(h=>/Œufs mimosa/.test(h.textContent))));
+await click('button','Fermer');await sl(300);
+await click('nav button','Accueil');await sl(500);
+console.log('home',await p.evaluate(()=>[...document.querySelectorAll('div')].map(d=>d.textContent).find(t=>/^Entrée : .*Dessert :|^Dessert :|^Entrée :/.test(t))));
+await p.screenshot({path:'test/out/complet_home.png'});
+// téléphone
+const q=await b.newPage();q.on('pageerror',e=>errs.push(e.message));await q.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await q.goto('http://localhost:8765/');await sl(1200);
+await q.evaluate((s)=>{localStorage.setItem('maison.v1',s)},await p.evaluate(()=>localStorage.getItem('maison.v1')));await q.reload();await sl(1500);
+await q.screenshot({path:'test/out/complet_phone_home.png'});
+await q.evaluate(()=>[...document.querySelectorAll('nav button, button')].find(b=>/^(Repas|Menus)$/.test(b.textContent.trim())).click());await sl(600);
+await q.screenshot({path:'test/out/complet_phone.png'});
+console.log('errors',errs);await b.close()})();

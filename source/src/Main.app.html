@@ -108,6 +108,7 @@ main > *{animation:fadeUp .35s ease both}
     <section style="grid-row:span 2;background:{{tonight.bg}};color:#17262C;border-radius:28px;padding:28px;display:flex;flex-direction:column;min-height:0">
       <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#4A3B2A">{{mealLabel}} AU MENU</div>
       <h2 style="font-family:Outfit,sans-serif;font-size:34px;margin:6px 0 4px;font-weight:600">{{tonight.t}}</h2>
+      <sc-if value="{{tonightExtra}}" hint-placeholder-val="{{false}}"><div style="font-size:14px;font-weight:600;color:#4A3B2A;margin-bottom:4px">{{tonightExtra}}</div></sc-if>
       <div style="font-size:14px;color:#4A3B2A">{{tonight.time}} · {{servings}} personnes</div>
       <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:12px 0">
         <sc-if value="{{tonight.img}}" hint-placeholder-val="{{false}}"><img src="{{tonight.img}}" alt="Photo du plat" style="width:290px;height:290px;max-height:100%;border-radius:50%;object-fit:cover;border:8px solid #fff"></sc-if><sc-if value="{{tonight.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" style="width:290px;height:290px;max-height:100%" role="img" aria-label="Illustration du plat"><circle cx="60" cy="60" r="56" fill="#fff"/><circle cx="60" cy="60" r="45" fill="none" stroke="#E7ECEA" stroke-width="2"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{tonight.c}}"/><circle cx="47" cy="54" r="8" fill="{{tonight.c2}}"/><circle cx="71" cy="67" r="6" fill="{{tonight.c2}}"/><circle cx="66" cy="49" r="4" fill="{{tonight.c3}}"/><circle cx="52" cy="72" r="3" fill="{{tonight.c3}}"/><path d="M41 74 q19 10 38 0" stroke="{{tonight.c3}}" stroke-width="3" fill="none" stroke-linecap="round"/></svg></sc-if>
@@ -204,19 +205,21 @@ main > *{animation:fadeUp .35s ease both}
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
         <div style="{{d.headStyle}}"><div style="font-size:13px;font-weight:600">{{d.d}}</div><div style="font-family:Outfit,sans-serif;font-size:24px;font-weight:600;line-height:1.1">{{d.n}}</div></div>
         <div class="{{d.cls}}" style="flex:1;position:relative;display:flex;min-height:0">
-          <button onClick="{{d.openMidi}}" aria-label="Recette : {{d.midi.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.midi.bg}};padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
-            <sc-if value="{{d.midi.img}}" hint-placeholder-val="{{false}}"><img src="{{d.midi.img}}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.midi.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.midi.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.midi.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.midi.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.midi.c3}}"/></svg></sc-if>
+          <button onClick="{{d.openMidi}}" aria-label="Recette : {{d.midi.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.midi.bg}};padding:{{d.cardPad}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
+            <sc-if value="{{d.midi.img}}" hint-placeholder-val="{{false}}"><img src="{{d.midi.img}}" alt="" style="width:{{d.isz}};height:{{d.isz}};border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.midi.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.midi.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.midi.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.midi.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.midi.c3}}"/></svg></sc-if>
             <span style="font-weight:600;font-size:14px;line-height:1.25">{{d.midi.t}}</span>
             <span style="font-size:12px;color:#4A3B2A">{{d.midi.time}}</span>
           </button>
+          <sc-if value="{{d.full}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px"><button onClick="{{d.midiE.open}}" aria-label="{{d.midiE.aria}}" style="{{d.midiE.style}}">{{d.midiE.t}}</button><button onClick="{{d.midiD.open}}" aria-label="{{d.midiD.aria}}" style="{{d.midiD.style}}">{{d.midiD.t}}</button></div></sc-if>
           <button onClick="{{d.lockMidi}}" aria-label="{{d.lockMidiLabel}}" aria-pressed="{{d.lmPressed}}" style="{{d.lockMidiStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
         </div>
         <div class="{{d.cls}}" style="flex:1;position:relative;display:flex;min-height:0">
-          <button onClick="{{d.openSoir}}" aria-label="Recette : {{d.soir.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.soir.bg}};padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
-            <sc-if value="{{d.soir.img}}" hint-placeholder-val="{{false}}"><img src="{{d.soir.img}}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.soir.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.soir.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.soir.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.soir.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.soir.c3}}"/></svg></sc-if>
+          <button onClick="{{d.openSoir}}" aria-label="Recette : {{d.soir.t}}" style="flex:1;border:0;border-radius:22px;background:{{d.soir.bg}};padding:{{d.cardPad}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#17262C">
+            <sc-if value="{{d.soir.img}}" hint-placeholder-val="{{false}}"><img src="{{d.soir.img}}" alt="" style="width:{{d.isz}};height:{{d.isz}};border-radius:50%;object-fit:cover;border:4px solid #fff"></sc-if><sc-if value="{{d.soir.noImg}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><ellipse cx="60" cy="62" rx="33" ry="27" fill="{{d.soir.c}}"/><circle cx="47" cy="54" r="8" fill="{{d.soir.c2}}"/><circle cx="70" cy="67" r="6" fill="{{d.soir.c2}}"/><circle cx="66" cy="49" r="4" fill="{{d.soir.c3}}"/></svg></sc-if>
             <span style="font-weight:600;font-size:14px;line-height:1.25">{{d.soir.t}}</span>
             <span style="font-size:12px;color:#4A3B2A">{{d.soir.time}}</span>
           </button>
+          <sc-if value="{{d.full}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px"><button onClick="{{d.soirE.open}}" aria-label="{{d.soirE.aria}}" style="{{d.soirE.style}}">{{d.soirE.t}}</button><button onClick="{{d.soirD.open}}" aria-label="{{d.soirD.aria}}" style="{{d.soirD.style}}">{{d.soirD.t}}</button></div></sc-if>
           <button onClick="{{d.lockSoir}}" aria-label="{{d.lockSoirLabel}}" aria-pressed="{{d.lsPressed}}" style="{{d.lockSoirStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
         </div>
       </div>
@@ -983,6 +986,10 @@ main > *{animation:fadeUp .35s ease both}
       <button onClick="{{toggleGenTmx}}" aria-label="Recettes Thermomix" aria-pressed="{{genTmxPressed}}" style="{{genTmxTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div><div style="font-weight:600;font-size:15px">Repas complets</div><div style="font-size:13px;color:{{th.muted}}">Ajouter une entrée et un dessert à chaque repas</div></div>
+      <button onClick="{{toggleFull}}" aria-label="Repas complets" aria-pressed="{{fullPressed}}" style="{{fullTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
       <div><div style="font-weight:600;font-size:15px">Recettes air fryer</div><div style="font-size:13px;color:{{th.muted}}">À proposer dans les menus</div></div>
       <button onClick="{{toggleGenAir}}" aria-label="Recettes air fryer" aria-pressed="{{genAirPressed}}" style="{{genAirTrack}}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:block"></span></button>
     </div>
@@ -1323,18 +1330,20 @@ class Component extends DCLogic {
       mk('x10', 'Velouté de carottes', '30 min', 'soup', ['1 kg de carottes', '1 pomme de terre', '1 oignon', 'Cumin'], ['Éplucher et couper les légumes.', 'Cuire 20 min dans 1 L de bouillon.', 'Mixer avec une pincée de cumin.'])
     ].forEach((m) => { this.meals[m.id] = m; });
     // recettes supplémentaires (recipes.js) : [id, titre, temps, palette, appareil, options, ingrédients, étapes, anti-gaspi]
-    const XV = {}, XS = {}, XU = {};
+    const XV = {}, XS = {}, XU = {}, XE = {}, XD = {};
     (window.__EXTRA_RECIPES || []).forEach((r) => {
       if (this.meals[r[0]]) return;
       this.meals[r[0]] = mk(r[0], r[1], r[2], r[3], r[6], r[7]);
       if (r[5].indexOf('v') >= 0) XV[r[0]] = 1;
       if (r[5].indexOf('d') >= 0) XS[r[0]] = 1;
+      if (r[5].indexOf('e') >= 0) XE[r[0]] = 1;
+      if (r[5].indexOf('s') >= 0) XD[r[0]] = 1;
       if (r[8] && r[8].length) XU[r[0]] = r[8];
     });
     const VEG = { m1: 1, s1: 1, m5: 1, s7: 1, x1: 1, x3: 1, x4: 1, x5: 1, x6: 1, x7: 1, x8: 1, x10: 1, t1: 1, t2: 1, t4: 1, t5: 1, t7: 1, t8: 1, t9: 1, t10: 1, a1: 1, a4: 1, a5: 1, a7: 1, a9: 1, a10: 1, a11: 1 };
     const SWEET = { x3: 1, t9: 1, a9: 1, t10: 1 }; // desserts et à-côtés : pas proposés comme repas par les menus auto
     const USES = { t2: ['potimarron', 'crème'], t5: ['épinards', 'pois chiches'], t8: ['pommes de terre'], a4: ['courgette', 'poivron', 'champignons'], a9: ['pomme'], a11: ['courgette'], x1: ['courgette', 'crème'], x2: ['riz', 'jambon', 'petits pois'], x3: ['banane'], x4: ['pain'], x7: ['lentilles'], x8: ['jambon', 'mozzarella', 'yaourt'] };
-    Object.keys(this.meals).forEach((id) => { const m = this.meals[id]; m.veg = !!(VEG[id] || XV[id]); m.quick = this.stepDur(m.time) <= 1800; m.uses = USES[id] || XU[id] || []; m.cat = id[0] === 't' && /^t\d+$/.test(id) ? 'thermomix' : /^a\d+$/.test(id) ? 'airfryer' : 'classique'; m.side = !!(SWEET[id] || XS[id]); });
+    Object.keys(this.meals).forEach((id) => { const m = this.meals[id]; m.veg = !!(VEG[id] || XV[id]); m.quick = this.stepDur(m.time) <= 1800; m.uses = USES[id] || XU[id] || []; m.cat = id[0] === 't' && /^t\d+$/.test(id) ? 'thermomix' : /^a\d+$/.test(id) ? 'airfryer' : 'classique'; m.side = !!(SWEET[id] || XS[id] || XE[id] || XD[id]); m.course = this.courseOf(m, XE[id], XD[id]); });
     const plan = {};
     this.days.forEach((d, i) => { plan[i + 'm'] = d.midi.id; plan[i + 's'] = d.soir.id; });
     Object.assign(this.state, {
@@ -1693,7 +1702,7 @@ class Component extends DCLogic {
     const st = this.state;
     const P = this.getP();
     const plan = Object.assign({}, P.plan);
-    const all = Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none && !m.side && (st.genTmx !== false || m.cat !== 'thermomix') && (st.genAir !== false || m.cat !== 'airfryer'));
+    const all = Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none && !m.side && (!st.fullMeal || m.course === 'plat') && (st.genTmx !== false || m.cat !== 'thermomix') && (st.genAir !== false || m.cat !== 'airfryer'));
     const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
     const used = {};
     Object.keys(P.locked).forEach((k) => { if (P.locked[k]) used[plan[k]] = true; });
@@ -1724,7 +1733,25 @@ class Component extends DCLogic {
         vegCount++;
       }
     }
-    const n = Object.keys(P.locked).filter((k) => P.locked[k]).length;
+    if (st.fullMeal) {
+      // repas complets : une entrée et un dessert pour chaque repas non verrouillé
+      ['e', 'd'].forEach((c) => {
+        const pool = shuffle(Object.keys(this.meals).map((id) => this.meals[id]).filter((m) => !m.none && m.course === (c === 'e' ? 'entree' : 'dessert') && (st.genTmx !== false || m.cat !== 'thermomix') && (st.genAir !== false || m.cat !== 'airfryer')));
+        if (!pool.length) return;
+        const taken = {};
+        for (let i = 0; i < 7; i++) ['m', 's'].forEach((t) => { if (P.locked[i + t + c]) taken[plan[i + t + c]] = 1; });
+        let j = 0;
+        for (let i = 0; i < 7; i++) ['m', 's'].forEach((t) => {
+          const k = i + t + c;
+          if (P.locked[k] || this.mealOf(plan[i + t]).none) return;
+          let m = null;
+          for (let n = 0; n < pool.length && !m; n++) { const x = pool[(j + n) % pool.length]; if (!taken[x.id]) m = x; }
+          m = m || pool[j % pool.length]; j++;
+          taken[m.id] = 1; plan[k] = m.id;
+        });
+      });
+    }
+    const n = Object.keys(P.locked).filter((k) => P.locked[k] && /^\d[ms]$/.test(k)).length;
     this.putP(plan, P.locked, { gen: st.gen + 1, genOpen: false });
     this.chime('success');
     this.toastMsg(n ? 'Semaine générée, ' + n + ' repas conservé' + (n > 1 ? 's' : '') : 'Nouvelle semaine générée !');
@@ -1953,6 +1980,13 @@ class Component extends DCLogic {
     this.meals = m;
   }
   mealOf(id) { return this.meals[id] || this.meals.none; }
+  // entrée, plat ou dessert (pour les repas complets)
+  courseOf(m, isE, isD) {
+    const t = (m.t || '').toLowerCase();
+    if (isD || m.course === 'dessert' || /gâteau|mousse au chocolat|clafoutis|compote|riz au lait|banane rôtie|muffins?|crème dessert|banana bread|tarte (aux|au|tatin)|crumble|fondant|panna|salade de fruits|cookies|brownie|flan|île flottante|tiramisu|belle-hélène|fromage blanc|madeleines|crêpes? sucrées?/.test(t)) return 'dessert';
+    if (isE || m.course === 'entree' || /^(soupe|velouté|gaspacho|houmous|carottes râpées|œufs mimosa|champignons farcis|chips de légumes|taboulé|tzatziki|verrines?|avocats?|bruschettas?|tomates|caviar|rillettes|poireaux|céleri|melon|salade (verte|de tomates|grecque|de concombre|de betteraves))/.test(t)) return 'entree';
+    return 'plat';
+  }
   scaleIng(s, f) {
     if (Math.abs(f - 1) < 0.01) return s;
     return String(s).replace(/^(\d+(?:[.,]\d+)?|½|¼|¾)(\s*)/, (m0, n, sp) => {
@@ -2475,6 +2509,15 @@ class Component extends DCLogic {
       const so = this.mealOf(MP.plan[i + 's']);
       const lm = !!MP.locked[i + 'm'];
       const ls = !!MP.locked[i + 's'];
+      const extra = (k, lbl) => {
+        const r = this.mealOf(MP.plan[k]);
+        return {
+          t: r.none ? '+ ' + lbl : r.t, has: !r.none, lbl, aria: lbl + ' : ' + (r.none ? 'à choisir' : r.t),
+          open: () => (r.none ? this.setState({ pickOpen: true, pickSlot: k, pickQ: '', pickCat: '' }) : this.setState({ recipe: r.id, slot: k })),
+          pStyle: 'flex:1;min-width:0;height:38px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px;text-align:left;color:' + th.text + ';' + (r.none ? 'background:transparent;border:1.5px dashed ' + th.muted : 'background:' + th.soft + ';border:0'),
+          style: 'width:100%;height:28px;border-radius:9px;font-size:12px;text-align:left;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;color:#17262C;' + (r.none ? 'background:rgba(255,255,255,0.35);border:1.5px dashed rgba(23,38,44,0.3)' : 'background:rgba(255,255,255,0.92);border:0')
+        };
+      };
       const lock = (k) => () => { const P = this.getP(mOff); this.putP(P.plan, Object.assign({}, P.locked, { [k]: !P.locked[k] }), null, mOff); };
       return {
         d: d.d, n: String(mWd[i].getDate()), midi: mi, soir: so, cls: genCls, isToday: mOff === 0 && i === todayIdx,
@@ -2482,7 +2525,9 @@ class Component extends DCLogic {
         openMidi: () => (mi.none ? this.setState({ pickOpen: true, pickSlot: i + 'm', pickQ: '' }) : this.setState({ recipe: mi.id, slot: i + 'm' })), openSoir: () => (so.none ? this.setState({ pickOpen: true, pickSlot: i + 's', pickQ: '' }) : this.setState({ recipe: so.id, slot: i + 's' })),
         lockMidi: lock(i + 'm'), lockSoir: lock(i + 's'), lockMidiStyle: lockStyle(lm), lockSoirStyle: lockStyle(ls),
         lockMidiLabel: (lm ? 'Déverrouiller ' : 'Garder ') + mi.t, lockSoirLabel: (ls ? 'Déverrouiller ' : 'Garder ') + so.t,
-        lmPressed: lm ? 'true' : 'false', lsPressed: ls ? 'true' : 'false'
+        lmPressed: lm ? 'true' : 'false', lsPressed: ls ? 'true' : 'false',
+        full: !!st.fullMeal, cardPad: st.fullMeal ? '8px 8px 74px' : '12px 8px', isz: st.fullMeal ? '64px' : '84px',
+        midiE: extra(i + 'me', 'Entrée'), midiD: extra(i + 'md', 'Dessert'), soirE: extra(i + 'se', 'Entrée'), soirD: extra(i + 'sd', 'Dessert')
       };
     });
     // prochain repas : le midi jusqu'à 14 h, le soir jusqu'à 21 h 30, puis le midi du lendemain
@@ -2498,6 +2543,8 @@ class Component extends DCLogic {
     if (nLabel === 'CE MIDI' && this.mealOf(st.plan[nSlot]).none && !this.mealOf(st.plan[todayIdx + 's']).none) { nSlot = todayIdx + 's'; nLabel = 'CE SOIR'; }
     const nextOnPlan = nPlan === st.plan;
     const tonight = this.mealOf(nPlan[nSlot]);
+    const tE = this.mealOf(nPlan[nSlot + 'e']), tD = this.mealOf(nPlan[nSlot + 'd']);
+    const tonightExtra = st.fullMeal && !tonight.none && (!tE.none || !tD.none) ? [tE.none ? '' : 'Entrée : ' + tE.t, tD.none ? '' : 'Dessert : ' + tD.t].filter(Boolean).join(' · ') : '';
 
     const tasks = st.tasks.filter((t) => mem[t.who] && (!t.days || !t.days.length || t.days.indexOf(todayIdx) >= 0)).map((t) => {
       const done = !!st.done[t.id];
@@ -2683,8 +2730,9 @@ class Component extends DCLogic {
     const pq = (st.pickQ || '').toLowerCase().trim();
     const pc = st.pickCat || '';
     const CATL = { thermomix: 'Thermomix', airfryer: 'Air fryer' };
+    const pCourse = st.pickSlot && /^\d[ms][ed]$/.test(st.pickSlot) ? (st.pickSlot.slice(-1) === 'e' ? 'entree' : 'dessert') : '';
     const pickList = allRecipes.filter((m) => !pq || m.t.toLowerCase().indexOf(pq) >= 0 || m.ing.join(' ').toLowerCase().indexOf(pq) >= 0)
-      .filter((m) => !pc || (pc === 'perso' ? m.own : (m.cat || 'classique') === pc))
+      .filter((m) => pCourse ? (pc === 'all' || pq || m.course === pCourse) : (!pc || (pc === 'perso' ? m.own : (m.cat || 'classique') === pc)))
       .map((m) => ({ id: m.id, t: m.t, time: m.time || '—', veg: m.veg, own: m.own, catL: CATL[m.cat] || '', hasCat: !!CATL[m.cat], img: m.img, noImg: m.noImg, c: m.c, c2: m.c2, c3: m.c3, bg: m.bg, pick: () => this.pickRecipe(m.id) }));
     const buyStyle = (ok) => 'height:40px;padding:0 12px;border-radius:12px;font-weight:600;font-size:13px;border:0;' + (ok ? 'background:' + th.accent + ';color:#17262C' : 'background:' + th.soft + ';color:' + th.muted + ';opacity:0.55');
     const shopMembers = st.members.map((m) => {
@@ -2708,7 +2756,7 @@ class Component extends DCLogic {
       clock: pad(h) + ':' + pad(now.getMinutes()),
       dateLabel: now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
       greeting: (window.__seasonGreet && window.__seasonGreet()) || (h < 12 ? 'Bonjour' : (h < 18 ? 'Bon après-midi' : 'Bonsoir')),
-      days, tonight, mealLabel: nLabel, openTonight: () => (tonight.none ? (nextOnPlan ? this.setState({ pickOpen: true, pickSlot: nSlot, pickQ: '' }) : this.go('repas')) : this.setState({ recipe: tonight.id, slot: nextOnPlan ? nSlot : null })),
+      days, tonight, mealLabel: nLabel, tonightExtra, openTonight: () => (tonight.none ? (nextOnPlan ? this.setState({ pickOpen: true, pickSlot: nSlot, pickQ: '' }) : this.go('repas')) : this.setState({ recipe: tonight.id, slot: nextOnPlan ? nSlot : null })),
       tasks, board,
       cats, remaining, inCart, miniList,
       usual: ['Pain', 'Café', 'Jambon', 'Fromage râpé'].map((l) => ({ label: l, add: () => this.addItem(l) })),
@@ -2777,7 +2825,7 @@ class Component extends DCLogic {
       openGen: set('genOpen', true), closeGen: set('genOpen', false), genOpen: st.genOpen,
       lockedLine: nLocked ? nLocked + ' repas verrouillé' + (nLocked > 1 ? 's' : '') + ' (cadenas) ' + (nLocked > 1 ? 'seront conservés.' : 'sera conservé.') : 'Astuce : le cadenas sur un repas le garde.',
       genQuickTrack: track(st.genQuick), genQuickPressed: st.genQuick ? 'true' : 'false', toggleGenQuick: flip('genQuick'),
-      genVegTrack: track(st.genVeg), genVegPressed: st.genVeg ? 'true' : 'false', toggleGenVeg: flip('genVeg'),
+      genVegTrack: track(st.genVeg), genVegPressed: st.genVeg ? 'true' : 'false', toggleGenVeg: flip('genVeg'), fullMeal: !!st.fullMeal, fullTrack: track(st.fullMeal), fullPressed: st.fullMeal ? 'true' : 'false', toggleFull: flip('fullMeal'),
       genFridgeTrack: track(st.genFridge), genFridgePressed: st.genFridge ? 'true' : 'false', toggleGenFridge: flip('genFridge'),
       doGenerate: () => this.generateWeek(), weekCourses: () => this.weekCourses(),
       zones, ideas, noIdeas: !ideas.length, urgentCount: st.fridge.filter((f) => f.days <= 2).length,
@@ -2972,11 +3020,11 @@ class Component extends DCLogic {
       hasSlot: !!st.slot, editRecipe: () => this.openEditor(this.state.recipe), canEdit: !!(r && !r.none),
       pickOpen: st.pickOpen, closePick: () => this.setState({ pickOpen: false, pickSlot: null }),
       pickQ: st.pickQ, onPickQ: (e) => this.setState({ pickQ: e.target.value }), pickList, noPick: !pickList.length,
-      pickCats: [['', 'Toutes'], ['classique', 'Classiques'], ['thermomix', 'Thermomix'], ['airfryer', 'Air fryer'], ['perso', 'Mes recettes']].map(([k, l]) => ({ label: l, pick: () => this.setState({ pickCat: k }), style: 'height:38px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;border:0;flex-shrink:0;' + (pc === k ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text) })),
+      pickCats: (pCourse ? [['', pCourse === 'entree' ? 'Entrées' : 'Desserts'], ['all', 'Toutes les recettes']] : [['', 'Toutes'], ['classique', 'Classiques'], ['thermomix', 'Thermomix'], ['airfryer', 'Air fryer'], ['perso', 'Mes recettes']]).map(([k, l]) => ({ label: l, pick: () => this.setState({ pickCat: k }), style: 'height:38px;padding:0 14px;border-radius:12px;font-weight:600;font-size:14px;border:0;flex-shrink:0;' + (pc === k ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text) })),
       eCats: [['classique', 'Classique'], ['thermomix', 'Thermomix'], ['airfryer', 'Air fryer']].map(([k, l]) => ({ label: l, pick: () => this.editSet({ cat: k }), style: 'height:38px;padding:0 12px;border-radius:12px;font-weight:600;font-size:13px;border:0;' + (((er && er.cat) || 'classique') === k ? 'background:' + th.primary + ';color:#fff' : 'background:' + th.soft + ';color:' + th.text) })),
       genTmxTrack: track(st.genTmx !== false), genTmxPressed: st.genTmx !== false ? 'true' : 'false', toggleGenTmx: () => this.setState({ genTmx: this.state.genTmx === false }),
       genAirTrack: track(st.genAir !== false), genAirPressed: st.genAir !== false ? 'true' : 'false', toggleGenAir: () => this.setState({ genAir: this.state.genAir === false }),
-      pickTitle: st.pickSlot ? 'Choisir le repas' : 'Toutes les recettes', pickSub: allRecipes.length + ' recettes' + (st.pickSlot ? ' · touchez pour mettre au menu' : ''),
+      pickTitle: pCourse === 'entree' ? 'Choisir l’entrée' : pCourse === 'dessert' ? 'Choisir le dessert' : st.pickSlot ? 'Choisir le repas' : 'Toutes les recettes', pickSub: allRecipes.length + ' recettes' + (st.pickSlot ? ' · touchez pour mettre au menu' : ''),
       pickNew: () => this.openEditor(null), openNewRecipe: () => this.openEditor(null),
       editOpen: !!er, eTitle: er ? (er.isNew ? 'Nouvelle recette' : 'Modifier la recette') : '',
       eT: er ? er.t : '', eTime: er ? er.time : '', eIng: er ? er.ing : '', eSteps: er ? er.steps : '', ePaste: er ? er.paste : '',
